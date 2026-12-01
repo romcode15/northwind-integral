@@ -1,50 +1,60 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - NorthwindIntegral</title>
+    <title>@ViewData["Title"] · Northwind Integral</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/NorthwindIntegral.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">NorthwindIntegral</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Categories" asp-action="Index">Categorías</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - NorthwindIntegral - <a asp-area="" asp-controller="Categories" asp-action="Index">Categorías</a>
+<div class="app-shell">
+    <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="moduleNavigation" aria-labelledby="navigationTitle">
+        <div class="offcanvas-header sidebar-brand">
+            <a asp-controller="Home" asp-action="Index" class="brand-link"><span class="brand-symbol">N</span><span id="navigationTitle">Northwind<span class="brand-subtitle">INTEGRAL</span></span></a>
+            <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#moduleNavigation" aria-label="Cerrar navegación"></button>
         </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+        <div class="offcanvas-body sidebar-body">
+            <nav aria-label="Módulos de Northwind">
+                <a class="module-nav-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="nav-marker"></span>Vista general</a>
+                <p class="nav-group-label">Catálogo</p>
+                <a class="module-nav-link @(currentController == "Categories" ? "active" : "")" asp-controller="Categories" asp-action="Index"><span class="nav-marker"></span>Categorías</a>
+                <a class="module-nav-link @(currentController == "Products" ? "active" : "")" asp-controller="Products" asp-action="Index"><span class="nav-marker"></span>Productos</a>
+                <a class="module-nav-link @(currentController == "Suppliers" ? "active" : "")" asp-controller="Suppliers" asp-action="Index"><span class="nav-marker"></span>Proveedores</a>
+                <p class="nav-group-label">Ventas</p>
+                <a class="module-nav-link @(currentController == "Customers" ? "active" : "")" asp-controller="Customers" asp-action="Index"><span class="nav-marker"></span>Clientes</a>
+                <a class="module-nav-link @(currentController == "Orders" ? "active" : "")" asp-controller="Orders" asp-action="Index"><span class="nav-marker"></span>Pedidos</a>
+                <a class="module-nav-link @(currentController == "OrderDetails" ? "active" : "")" asp-controller="OrderDetails" asp-action="Index"><span class="nav-marker"></span>Detalles de pedidos</a>
+                <a class="module-nav-link @(currentController == "Shippers" ? "active" : "")" asp-controller="Shippers" asp-action="Index"><span class="nav-marker"></span>Transportistas</a>
+                <p class="nav-group-label">Organización</p>
+                <a class="module-nav-link @(currentController == "Employees" ? "active" : "")" asp-controller="Employees" asp-action="Index"><span class="nav-marker"></span>Empleados</a>
+                <a class="module-nav-link @(currentController == "EmployeeTerritories" ? "active" : "")" asp-controller="EmployeeTerritories" asp-action="Index"><span class="nav-marker"></span>Asignaciones de territorios</a>
+                <a class="module-nav-link @(currentController == "Territories" ? "active" : "")" asp-controller="Territories" asp-action="Index"><span class="nav-marker"></span>Territorios</a>
+                <a class="module-nav-link @(currentController == "Regions" ? "active" : "")" asp-controller="Regions" asp-action="Index"><span class="nav-marker"></span>Regiones</a>
+                <a class="module-nav-link @(currentController == "UsStates" ? "active" : "")" asp-controller="UsStates" asp-action="Index"><span class="nav-marker"></span>Estados de EE. UU.</a>
+            </nav>
+            <div class="sidebar-footer"><span class="status-dot"></span>Gestión de Northwind</div>
+        </div>
+    </aside>
+    <div class="app-main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#moduleNavigation" aria-controls="moduleNavigation" aria-label="Abrir navegación">Menú</button>
+                <nav aria-label="Ubicación"><a asp-controller="Home" asp-action="Index">Inicio</a><span class="breadcrumb-separator">/</span><span>@ViewData["Title"]</span></nav>
+            </div>
+            <span class="workspace-label d-none d-sm-inline">Panel de administración</span>
+        </header>
+        <main id="main-content" class="page-content">@RenderBody()</main>
+        <footer class="app-footer">Northwind Integral <span>Gestión comercial y organización</span></footer>
+    </div>
+</div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

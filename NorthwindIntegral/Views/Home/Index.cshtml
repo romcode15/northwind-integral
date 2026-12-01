@@ -1,8 +1,93 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@{ ViewData["Title"] = "Vista general"; }
+<div class="dashboard-heading">
+    <p class="eyebrow">NORTHWIND / ADMINISTRACIÓN</p>
+    <h1>Todo tu negocio, en un lugar.</h1>
+    <p class="text-muted">Consulta los registros y accede a cada área de trabajo.</p>
+</div>
+<div class="dashboard-section-heading"><h2>Módulos de trabajo</h2><span>12 módulos disponibles</span></div>
+<div class="row g-3 dashboard-grid">
+    <div class="col-6 col-md-4 col-xl-3">
+        <a class="module-card catalog" asp-controller="Categories" asp-action="Index" aria-label="Abrir categorías">
+            <div class="module-card-top"><span class="module-group">Catálogo</span><span class="module-number">01</span></div>
+            <h2>Categorías</h2>
+            <div class="module-card-bottom"><div><strong data-total-module="Categories">@ViewBag.TotalCategories</strong><span class="record-label">registros</span></div><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+        <a class="module-card catalog" asp-controller="Products" asp-action="Index" aria-label="Abrir productos">
+            <div class="module-card-top"><span class="module-group">Catálogo</span><span class="module-number">02</span></div>
+            <h2>Productos</h2>
+            <div class="module-card-bottom"><div><strong data-total-module="Products">@ViewBag.TotalProducts</strong><span class="record-label">registros</span></div><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+        <a class="module-card catalog" asp-controller="Suppliers" asp-action="Index" aria-label="Abrir proveedores">
+            <div class="module-card-top"><span class="module-group">Catálogo</span><span class="module-number">03</span></div>
+            <h2>Proveedores</h2>
+            <div class="module-card-bottom"><div><strong data-total-module="Suppliers">@ViewBag.TotalSuppliers</strong><span class="record-label">registros</span></div><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+        <a class="module-card sales" asp-controller="Customers" asp-action="Index" aria-label="Abrir clientes">
+            <div class="module-card-top"><span class="module-group">Ventas</span><span class="module-number">04</span></div>
+            <h2>Clientes</h2>
+            <div class="module-card-bottom"><div><strong data-total-module="Customers">@ViewBag.TotalCustomers</strong><span class="record-label">registros</span></div><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+        <a class="module-card sales" asp-controller="Orders" asp-action="Index" aria-label="Abrir pedidos">
+            <div class="module-card-top"><span class="module-group">Ventas</span><span class="module-number">05</span></div>
+            <h2>Pedidos</h2>
+            <div class="module-card-bottom"><div><strong data-total-module="Orders">@ViewBag.TotalOrders</strong><span class="record-label">registros</span></div><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+        <a class="module-card sales" asp-controller="OrderDetails" asp-action="Index" aria-label="Abrir detalles de pedidos">
+            <div class="module-card-top"><span class="module-group">Ventas</span><span class="module-number">06</span></div>
+            <h2>Detalles de pedidos</h2>
+            <div class="module-card-bottom"><div><strong data-total-module="OrderDetails">@ViewBag.TotalOrderDetails</strong><span class="record-label">registros</span></div><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+        <a class="module-card sales" asp-controller="Shippers" asp-action="Index" aria-label="Abrir transportistas">
+            <div class="module-card-top"><span class="module-group">Ventas</span><span class="module-number">07</span></div>
+            <h2>Transportistas</h2>
+            <div class="module-card-bottom"><div><strong data-total-module="Shippers">@ViewBag.TotalShippers</strong><span class="record-label">registros</span></div><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+        <a class="module-card team" asp-controller="Employees" asp-action="Index" aria-label="Abrir empleados">
+            <div class="module-card-top"><span class="module-group">Organización</span><span class="module-number">08</span></div>
+            <h2>Empleados</h2>
+            <div class="module-card-bottom"><div><strong data-total-module="Employees">@ViewBag.TotalEmployees</strong><span class="record-label">registros</span></div><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+        <a class="module-card team" asp-controller="EmployeeTerritories" asp-action="Index" aria-label="Abrir asignaciones de territorios">
+            <div class="module-card-top"><span class="module-group">Organización</span><span class="module-number">09</span></div>
+            <h2>Asignaciones de territorios</h2>
+            <div class="module-card-bottom"><div><strong data-total-module="EmployeeTerritories">@ViewBag.TotalEmployeeTerritories</strong><span class="record-label">registros</span></div><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+        <a class="module-card team" asp-controller="Territories" asp-action="Index" aria-label="Abrir territorios">
+            <div class="module-card-top"><span class="module-group">Organización</span><span class="module-number">10</span></div>
+            <h2>Territorios</h2>
+            <div class="module-card-bottom"><div><strong data-total-module="Territories">@ViewBag.TotalTerritories</strong><span class="record-label">registros</span></div><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+        <a class="module-card team" asp-controller="Regions" asp-action="Index" aria-label="Abrir regiones">
+            <div class="module-card-top"><span class="module-group">Organización</span><span class="module-number">11</span></div>
+            <h2>Regiones</h2>
+            <div class="module-card-bottom"><div><strong data-total-module="Regions">@ViewBag.TotalRegions</strong><span class="record-label">registros</span></div><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+        <a class="module-card team" asp-controller="UsStates" asp-action="Index" aria-label="Abrir estados de ee. uu.">
+            <div class="module-card-top"><span class="module-group">Organización</span><span class="module-number">12</span></div>
+            <h2>Estados de EE. UU.</h2>
+            <div class="module-card-bottom"><div><strong data-total-module="UsStates">@ViewBag.TotalUsStates</strong><span class="record-label">registros</span></div><span class="module-arrow" aria-hidden="true">↗</span></div>
+        </a>
+    </div>
 </div>
