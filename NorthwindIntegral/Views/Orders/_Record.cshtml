@@ -1,0 +1,17 @@
+@model NorthwindIntegral.Models.Order
+<dl class="row mt-4">
+    <dt class="col-sm-4 col-lg-3">Pedido</dt><dd class="col-sm-8 col-lg-9">@(Model.OrderId)</dd>
+    <dt class="col-sm-4 col-lg-3">Código de cliente</dt><dd class="col-sm-8 col-lg-9">@(Model.Customer?.CompanyName ?? "Sin asignar")</dd>
+    <dt class="col-sm-4 col-lg-3">Empleado</dt><dd class="col-sm-8 col-lg-9">@(Model.Employee == null ? "Sin asignar" : Model.Employee.FirstName + " " + Model.Employee.LastName)</dd>
+    <dt class="col-sm-4 col-lg-3">Fecha del pedido</dt><dd class="col-sm-8 col-lg-9">@(Model.OrderDate?.ToString("dd/MM/yyyy") ?? "—")</dd>
+    <dt class="col-sm-4 col-lg-3">Fecha requerida</dt><dd class="col-sm-8 col-lg-9">@(Model.RequiredDate?.ToString("dd/MM/yyyy") ?? "—")</dd>
+    <dt class="col-sm-4 col-lg-3">Fecha de envío</dt><dd class="col-sm-8 col-lg-9">@(Model.ShippedDate?.ToString("dd/MM/yyyy") ?? "—")</dd>
+    <dt class="col-sm-4 col-lg-3">Transportista</dt><dd class="col-sm-8 col-lg-9">@(Model.ShipViaNavigation?.CompanyName ?? "Sin asignar")</dd>
+    <dt class="col-sm-4 col-lg-3">Flete</dt><dd class="col-sm-8 col-lg-9">@(Model.Freight?.ToString("N2") ?? "—")</dd>
+    <dt class="col-sm-4 col-lg-3">Destinatario</dt><dd class="col-sm-8 col-lg-9">@(Model.ShipName)</dd>
+    <dt class="col-sm-4 col-lg-3">Dirección de envío</dt><dd class="col-sm-8 col-lg-9">@(Model.ShipAddress)</dd>
+    <dt class="col-sm-4 col-lg-3">Ciudad de envío</dt><dd class="col-sm-8 col-lg-9">@(Model.ShipCity)</dd>
+    <dt class="col-sm-4 col-lg-3">Provincia o región de envío</dt><dd class="col-sm-8 col-lg-9">@(Model.ShipRegion)</dd>
+    <dt class="col-sm-4 col-lg-3">Código postal de envío</dt><dd class="col-sm-8 col-lg-9">@(Model.ShipPostalCode)</dd>
+    <dt class="col-sm-4 col-lg-3">País de envío</dt><dd class="col-sm-8 col-lg-9">@(Model.ShipCountry)</dd>
+</dl>

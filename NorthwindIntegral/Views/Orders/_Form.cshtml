@@ -1,0 +1,70 @@
+@model NorthwindIntegral.Models.Order
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="CustomerId" class="form-label"></label>
+        <select asp-for="CustomerId" class="form-select" asp-items="ViewBag.CustomerId"><option value="">Sin asignar</option></select>
+        <span asp-validation-for="CustomerId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="EmployeeId" class="form-label"></label>
+        <select asp-for="EmployeeId" class="form-select" asp-items="ViewBag.EmployeeId"><option value="">Sin asignar</option></select>
+        <span asp-validation-for="EmployeeId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="OrderDate" class="form-label"></label>
+        <input asp-for="OrderDate" class="form-control" type="date" />
+        <span asp-validation-for="OrderDate" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="RequiredDate" class="form-label"></label>
+        <input asp-for="RequiredDate" class="form-control" type="date" />
+        <span asp-validation-for="RequiredDate" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ShippedDate" class="form-label"></label>
+        <input asp-for="ShippedDate" class="form-control" type="date" />
+        <span asp-validation-for="ShippedDate" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ShipVia" class="form-label"></label>
+        <select asp-for="ShipVia" class="form-select" asp-items="ViewBag.ShipVia"><option value="">Sin asignar</option></select>
+        <span asp-validation-for="ShipVia" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Freight" class="form-label"></label>
+        <input asp-for="Freight" class="form-control" type="number" step="0.01" min="0" max="99999999.99" />
+        <div class="form-text">Usa punto para los decimales.</div>
+        <span asp-validation-for="Freight" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ShipName" class="form-label"></label>
+        <input asp-for="ShipName" class="form-control" maxlength="40" />
+        <span asp-validation-for="ShipName" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ShipAddress" class="form-label"></label>
+        <input asp-for="ShipAddress" class="form-control" maxlength="60" />
+        <span asp-validation-for="ShipAddress" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ShipCity" class="form-label"></label>
+        <input asp-for="ShipCity" class="form-control" maxlength="15" />
+        <span asp-validation-for="ShipCity" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ShipRegion" class="form-label"></label>
+        <input asp-for="ShipRegion" class="form-control" maxlength="15" />
+        <span asp-validation-for="ShipRegion" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ShipPostalCode" class="form-label"></label>
+        <input asp-for="ShipPostalCode" class="form-control" maxlength="10" />
+        <span asp-validation-for="ShipPostalCode" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ShipCountry" class="form-label"></label>
+        <input asp-for="ShipCountry" class="form-control" maxlength="15" />
+        <span asp-validation-for="ShipCountry" class="text-danger"></span>
+    </div>
+</div>

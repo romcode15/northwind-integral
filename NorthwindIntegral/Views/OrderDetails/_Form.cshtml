@@ -1,0 +1,31 @@
+@model NorthwindIntegral.Models.OrderDetail
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="OrderId" class="form-label"></label>
+        <select asp-for="OrderId" class="form-select" asp-items="ViewBag.OrderId"><option value="">Selecciona un registro</option></select>
+        <span asp-validation-for="OrderId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ProductId" class="form-label"></label>
+        <select asp-for="ProductId" class="form-select" asp-items="ViewBag.ProductId"><option value="">Selecciona un registro</option></select>
+        <span asp-validation-for="ProductId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="UnitPrice" class="form-label"></label>
+        <input asp-for="UnitPrice" class="form-control" type="number" step="0.01" min="0" max="99999999.99" />
+        <div class="form-text">Usa punto para los decimales.</div>
+        <span asp-validation-for="UnitPrice" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Quantity" class="form-label"></label>
+        <input asp-for="Quantity" class="form-control" type="number" step="1" min="1" max="32767" />
+        <span asp-validation-for="Quantity" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Discount" class="form-label"></label>
+        <input asp-for="Discount" class="form-control" type="number" step="0.001" min="0" max="1" />
+        <div class="form-text">Usa punto para los decimales.</div>
+        <span asp-validation-for="Discount" class="text-danger"></span>
+    </div>
+</div>

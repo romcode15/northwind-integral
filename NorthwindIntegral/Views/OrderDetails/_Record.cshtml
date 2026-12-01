@@ -1,0 +1,8 @@
+@model NorthwindIntegral.Models.OrderDetail
+<dl class="row mt-4">
+    <dt class="col-sm-4 col-lg-3">Pedido</dt><dd class="col-sm-8 col-lg-9">@("Pedido #" + Model.OrderId)</dd>
+    <dt class="col-sm-4 col-lg-3">Producto</dt><dd class="col-sm-8 col-lg-9">@(Model.Product?.ProductName ?? "Sin asignar")</dd>
+    <dt class="col-sm-4 col-lg-3">Precio unitario</dt><dd class="col-sm-8 col-lg-9">@(Model.UnitPrice.ToString("N2"))</dd>
+    <dt class="col-sm-4 col-lg-3">Cantidad</dt><dd class="col-sm-8 col-lg-9">@(Model.Quantity)</dd>
+    <dt class="col-sm-4 col-lg-3">Descuento</dt><dd class="col-sm-8 col-lg-9">@(Model.Discount.ToString("0.###"))</dd>
+</dl>

@@ -1,0 +1,28 @@
+@model IEnumerable<NorthwindIntegral.Models.Order>
+@{ ViewData["Title"] = "Pedidos"; }
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><h1>Pedidos</h1><p class="text-muted mb-0">Consulta y administra los registros de Northwind.</p></div>
+    <a asp-action="Create" class="btn btn-primary">Crear registro</a>
+</div>
+<partial name="_OperationMessage" />
+<p>Total de registros: <strong>@ViewBag.TotalRecords</strong></p>
+<div class="table-responsive"><table class="table table-striped table-hover align-middle">
+    <thead class="table-light"><tr><th>Pedido</th><th>Código de cliente</th><th>Empleado</th><th>Fecha del pedido</th><th>Transportista</th><th>Flete</th><th>Acciones</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr data-record-key="@(item.OrderId)"><td>@(item.OrderId)</td><td>@(item.Customer?.CompanyName ?? "Sin asignar")</td><td>@(item.Employee == null ? "Sin asignar" : item.Employee.FirstName + " " + item.Employee.LastName)</td><td>@(item.OrderDate?.ToString("dd/MM/yyyy") ?? "—")</td><td>@(item.ShipViaNavigation?.CompanyName ?? "Sin asignar")</td><td>@(item.Freight?.ToString("N2") ?? "—")</td>
+            <td class="text-nowrap">
+                <a asp-action="Details" asp-route-id="@item.OrderId" class="btn btn-sm btn-outline-secondary">Detalles</a>
+                <a asp-action="Edit" asp-route-id="@item.OrderId" class="btn btn-sm btn-outline-primary">Editar</a>
+                <a asp-action="Delete" asp-route-id="@item.OrderId" class="btn btn-sm btn-outline-danger">Eliminar</a>
+            </td>
+        </tr>
+    }
+    @if (!Model.Any())
+    {
+        <tr><td colspan="7" class="text-center text-muted py-4">Todavía no hay registros.</td></tr>
+    }
+    </tbody>
+</table></div>
+<partial name="_Pagination" />
