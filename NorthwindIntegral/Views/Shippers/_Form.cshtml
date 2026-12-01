@@ -1,0 +1,14 @@
+@model NorthwindIntegral.Models.Shipper
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="CompanyName" class="form-label"></label>
+        <input asp-for="CompanyName" class="form-control" maxlength="40" />
+        <span asp-validation-for="CompanyName" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" maxlength="24" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+    </div>
+</div>

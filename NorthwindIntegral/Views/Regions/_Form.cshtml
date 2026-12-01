@@ -1,0 +1,9 @@
+@model NorthwindIntegral.Models.Region
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="RegionDescription" class="form-label"></label>
+        <input asp-for="RegionDescription" class="form-control" maxlength="60" />
+        <span asp-validation-for="RegionDescription" class="text-danger"></span>
+    </div>
+</div>

@@ -1,0 +1,11 @@
+@model NorthwindIntegral.Models.UsState
+@{ ViewData["Title"] = "Eliminar · Estados de EE. UU."; }
+<h1>Eliminar registro</h1><p class="text-muted">Estados de EE. UU.</p>
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+@if ((bool?)ViewBag.HasRelatedRecords == true)
+{ <p class="text-warning-emphasis">Este registro tiene relaciones que impiden su eliminación.</p> }
+<partial name="_Record" model="Model" />
+<form asp-action="Delete" asp-route-id="@Model.StateId" method="post">
+    <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+</form>

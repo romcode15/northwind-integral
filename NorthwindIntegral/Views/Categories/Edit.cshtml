@@ -1,0 +1,13 @@
+﻿@model NorthwindIntegral.Models.Category
+@{ ViewData["Title"] = "Editar categoría"; }
+<h1>Editar categoría</h1>
+<p class="text-muted">Actualiza los datos de la categoría @Model.CategoryId.</p>
+<div class="row"><div class="col-lg-6">
+    <form asp-action="Edit" asp-route-id="@Model.CategoryId" method="post">
+        <input type="hidden" asp-for="CategoryId" />
+        <partial name="_Form" model="Model" />
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

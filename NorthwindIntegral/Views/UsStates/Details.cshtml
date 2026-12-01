@@ -1,0 +1,6 @@
+@model NorthwindIntegral.Models.UsState
+@{ ViewData["Title"] = "Detalles · Estados de EE. UU."; }
+<h1>Detalle del registro</h1><p class="text-muted">Estados de EE. UU.</p>
+<partial name="_Record" model="Model" />
+<a asp-action="Edit" asp-route-id="@Model.StateId" class="btn btn-primary">Editar</a>
+<a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>

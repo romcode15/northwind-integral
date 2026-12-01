@@ -1,0 +1,12 @@
+@model NorthwindIntegral.Models.Region
+@{ ViewData["Title"] = "Crear registro · Regiones"; }
+<h1>Crear registro</h1><p class="text-muted">Regiones</p>
+<div class="row"><div class="col-xl-9">
+    <form asp-action="Create"  method="post">
+
+        <partial name="_Form" model="Model" />
+        <button type="submit" class="btn btn-primary">Guardar registro</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

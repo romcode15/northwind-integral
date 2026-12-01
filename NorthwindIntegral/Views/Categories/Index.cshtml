@@ -1,0 +1,60 @@
+﻿@model IEnumerable<NorthwindIntegral.Models.Category>
+@{
+    ViewData["Title"] = "Categorías";
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+    int totalRecords = ViewBag.TotalRecords;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><h1>Categorías</h1><p class="text-muted mb-0">Organiza las categorías del catálogo de Northwind.</p></div>
+    <a asp-action="Create" class="btn btn-primary">Crear categoría</a>
+</div>
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success" role="status">@success</div>
+}
+<p>Total de registros: <strong>@totalRecords</strong></p>
+<div class="table-responsive">
+<table class="table table-striped table-hover align-middle">
+    <thead class="table-light"><tr><th>Código</th><th>Nombre</th><th>Descripción</th><th>Acciones</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr data-category-id="@item.CategoryId">
+            <td>@item.CategoryId</td><td>@item.CategoryName</td><td>@item.Description</td>
+            <td class="text-nowrap">
+                <a asp-action="Details" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-secondary">Detalles</a>
+                <a asp-action="Edit" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-primary">Editar</a>
+                <a asp-action="Delete" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-danger">Eliminar</a>
+            </td>
+        </tr>
+    }
+    @if (!Model.Any())
+    {
+        <tr><td colspan="4" class="text-center text-muted py-4">Todavía no hay categorías registradas.</td></tr>
+    }
+    </tbody>
+</table>
+</div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <p class="mb-0">Página <strong>@currentPage</strong> de <strong>@totalPages</strong> · Hasta 5 registros por página</p>
+    <nav aria-label="Paginación de categorías">
+        <ul class="pagination mb-0">
+            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                @if (currentPage > 1) { <a class="page-link" asp-action="Index" asp-route-page="@(currentPage - 1)">Anterior</a> }
+                else { <span class="page-link" aria-disabled="true">Anterior</span> }
+            </li>
+            @for (var number = Math.Max(1, currentPage - 2); number <= Math.Min(totalPages, currentPage + 2); number++)
+            {
+                <li class="page-item @(number == currentPage ? "active" : "")">
+                    @if (number == currentPage) { <span class="page-link" aria-current="page">@number</span> }
+                    else { <a class="page-link" asp-action="Index" asp-route-page="@number">@number</a> }
+                </li>
+            }
+            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                @if (currentPage < totalPages) { <a class="page-link" asp-action="Index" asp-route-page="@(currentPage + 1)">Siguiente</a> }
+                else { <span class="page-link" aria-disabled="true">Siguiente</span> }
+            </li>
+        </ul>
+    </nav>
+</div>

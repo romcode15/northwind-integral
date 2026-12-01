@@ -1,0 +1,12 @@
+@model NorthwindIntegral.Models.Shipper
+@{ ViewData["Title"] = "Editar registro · Transportistas"; }
+<h1>Editar registro</h1><p class="text-muted">Transportistas</p>
+<div class="row"><div class="col-xl-9">
+    <form asp-action="Edit" asp-route-id="@Model.ShipperId" method="post">
+        <input type="hidden" asp-for="ShipperId" />
+        <partial name="_Form" model="Model" />
+        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

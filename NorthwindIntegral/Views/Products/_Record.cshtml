@@ -1,0 +1,13 @@
+@model NorthwindIntegral.Models.Product
+<dl class="row mt-4">
+    <dt class="col-sm-4 col-lg-3">Producto</dt><dd class="col-sm-8 col-lg-9">@(Model.ProductId)</dd>
+    <dt class="col-sm-4 col-lg-3">Nombre del producto</dt><dd class="col-sm-8 col-lg-9">@(Model.ProductName)</dd>
+    <dt class="col-sm-4 col-lg-3">Proveedor</dt><dd class="col-sm-8 col-lg-9">@(Model.Supplier?.CompanyName ?? "Sin asignar")</dd>
+    <dt class="col-sm-4 col-lg-3">Categoría</dt><dd class="col-sm-8 col-lg-9">@(Model.Category?.CategoryName ?? "Sin asignar")</dd>
+    <dt class="col-sm-4 col-lg-3">Presentación</dt><dd class="col-sm-8 col-lg-9">@(Model.QuantityPerUnit)</dd>
+    <dt class="col-sm-4 col-lg-3">Precio unitario</dt><dd class="col-sm-8 col-lg-9">@(Model.UnitPrice?.ToString("N2") ?? "—")</dd>
+    <dt class="col-sm-4 col-lg-3">Unidades en stock</dt><dd class="col-sm-8 col-lg-9">@(Model.UnitsInStock)</dd>
+    <dt class="col-sm-4 col-lg-3">Unidades en pedido</dt><dd class="col-sm-8 col-lg-9">@(Model.UnitsOnOrder)</dd>
+    <dt class="col-sm-4 col-lg-3">Nivel de reposición</dt><dd class="col-sm-8 col-lg-9">@(Model.ReorderLevel)</dd>
+    <dt class="col-sm-4 col-lg-3">Descontinuado</dt><dd class="col-sm-8 col-lg-9">@(Model.Discontinued ? "Sí" : "No")</dd>
+</dl>

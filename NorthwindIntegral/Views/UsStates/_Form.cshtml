@@ -1,0 +1,19 @@
+@model NorthwindIntegral.Models.UsState
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="StateName" class="form-label"></label>
+        <input asp-for="StateName" class="form-control" maxlength="100" />
+        <span asp-validation-for="StateName" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="StateAbbr" class="form-label"></label>
+        <input asp-for="StateAbbr" class="form-control" maxlength="2" />
+        <span asp-validation-for="StateAbbr" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="StateRegion" class="form-label"></label>
+        <input asp-for="StateRegion" class="form-control" maxlength="50" />
+        <span asp-validation-for="StateRegion" class="text-danger"></span>
+    </div>
+</div>

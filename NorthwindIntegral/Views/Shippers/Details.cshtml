@@ -1,0 +1,6 @@
+@model NorthwindIntegral.Models.Shipper
+@{ ViewData["Title"] = "Detalles · Transportistas"; }
+<h1>Detalle del registro</h1><p class="text-muted">Transportistas</p>
+<partial name="_Record" model="Model" />
+<a asp-action="Edit" asp-route-id="@Model.ShipperId" class="btn btn-primary">Editar</a>
+<a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
