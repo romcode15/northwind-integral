@@ -1,0 +1,23 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+**/appsettings.Local.json
+.env
+.env.*
+!.env.example
+**/__pycache__/
+
+# Local working material is not part of the published application.
+/docs/
+/notes/
+/apuntes/
+/evidencias/
+/capturas/
+/screenshots/
+/artifacts/
+/delivery/
+/Northwind Psql_Repositorio.txt
+/*.docx
+/*.pdf
