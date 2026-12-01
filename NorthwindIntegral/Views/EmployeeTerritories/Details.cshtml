@@ -1,0 +1,6 @@
+@model NorthwindIntegral.Models.EmployeeTerritory
+@{ ViewData["Title"] = "Detalles · Asignaciones de territorios"; }
+<h1>Detalle del registro</h1><p class="text-muted">Asignaciones de territorios</p>
+<partial name="_Record" model="Model" />
+<a asp-action="Edit" asp-route-employeeId="@Model.EmployeeId" asp-route-territoryId="@Model.TerritoryId" class="btn btn-primary">Editar</a>
+<a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>

@@ -1,0 +1,14 @@
+@model NorthwindIntegral.Models.EmployeeTerritory
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="EmployeeId" class="form-label"></label>
+        <select asp-for="EmployeeId" class="form-select" asp-items="ViewBag.EmployeeId"><option value="">Selecciona un registro</option></select>
+        <span asp-validation-for="EmployeeId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="TerritoryId" class="form-label"></label>
+        <select asp-for="TerritoryId" class="form-select" asp-items="ViewBag.TerritoryId"><option value="">Selecciona un registro</option></select>
+        <span asp-validation-for="TerritoryId" class="text-danger"></span>
+    </div>
+</div>

@@ -1,0 +1,5 @@
+@model NorthwindIntegral.Models.EmployeeTerritory
+<dl class="row mt-4">
+    <dt class="col-sm-4 col-lg-3">Empleado</dt><dd class="col-sm-8 col-lg-9">@(Model.Employee == null ? "Sin asignar" : Model.Employee.FirstName + " " + Model.Employee.LastName)</dd>
+    <dt class="col-sm-4 col-lg-3">Código de territorio</dt><dd class="col-sm-8 col-lg-9">@(Model.Territory?.TerritoryDescription ?? "Sin asignar")</dd>
+</dl>
