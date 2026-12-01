@@ -1,0 +1,22 @@
+@model NorthwindIntegral.Models.Territory
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="TerritoryId" class="form-label"></label>
+        @if ((bool?)ViewBag.IsEdit == true)
+        { <input asp-for="TerritoryId" class="form-control" readonly /> }
+        else
+        { <input asp-for="TerritoryId" class="form-control" maxlength="20" /> }
+        <span asp-validation-for="TerritoryId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="TerritoryDescription" class="form-label"></label>
+        <input asp-for="TerritoryDescription" class="form-control" maxlength="60" />
+        <span asp-validation-for="TerritoryDescription" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="RegionId" class="form-label"></label>
+        <select asp-for="RegionId" class="form-select" asp-items="ViewBag.RegionId"><option value="">Selecciona un registro</option></select>
+        <span asp-validation-for="RegionId" class="text-danger"></span>
+    </div>
+</div>

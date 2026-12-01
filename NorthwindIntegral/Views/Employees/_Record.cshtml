@@ -1,0 +1,20 @@
+@model NorthwindIntegral.Models.Employee
+<dl class="row mt-4">
+    <dt class="col-sm-4 col-lg-3">Empleado</dt><dd class="col-sm-8 col-lg-9">@(Model.EmployeeId)</dd>
+    <dt class="col-sm-4 col-lg-3">Apellidos</dt><dd class="col-sm-8 col-lg-9">@(Model.LastName)</dd>
+    <dt class="col-sm-4 col-lg-3">Nombres</dt><dd class="col-sm-8 col-lg-9">@(Model.FirstName)</dd>
+    <dt class="col-sm-4 col-lg-3">Cargo</dt><dd class="col-sm-8 col-lg-9">@(Model.Title)</dd>
+    <dt class="col-sm-4 col-lg-3">Tratamiento</dt><dd class="col-sm-8 col-lg-9">@(Model.TitleOfCourtesy)</dd>
+    <dt class="col-sm-4 col-lg-3">Fecha de nacimiento</dt><dd class="col-sm-8 col-lg-9">@(Model.BirthDate?.ToString("dd/MM/yyyy") ?? "—")</dd>
+    <dt class="col-sm-4 col-lg-3">Fecha de contratación</dt><dd class="col-sm-8 col-lg-9">@(Model.HireDate?.ToString("dd/MM/yyyy") ?? "—")</dd>
+    <dt class="col-sm-4 col-lg-3">Dirección</dt><dd class="col-sm-8 col-lg-9">@(Model.Address)</dd>
+    <dt class="col-sm-4 col-lg-3">Ciudad</dt><dd class="col-sm-8 col-lg-9">@(Model.City)</dd>
+    <dt class="col-sm-4 col-lg-3">Provincia o región</dt><dd class="col-sm-8 col-lg-9">@(Model.Region)</dd>
+    <dt class="col-sm-4 col-lg-3">Código postal</dt><dd class="col-sm-8 col-lg-9">@(Model.PostalCode)</dd>
+    <dt class="col-sm-4 col-lg-3">País</dt><dd class="col-sm-8 col-lg-9">@(Model.Country)</dd>
+    <dt class="col-sm-4 col-lg-3">Teléfono</dt><dd class="col-sm-8 col-lg-9">@(Model.HomePhone)</dd>
+    <dt class="col-sm-4 col-lg-3">Extensión</dt><dd class="col-sm-8 col-lg-9">@(Model.Extension)</dd>
+    <dt class="col-sm-4 col-lg-3">Notas</dt><dd class="col-sm-8 col-lg-9">@(Model.Notes)</dd>
+    <dt class="col-sm-4 col-lg-3">Supervisor</dt><dd class="col-sm-8 col-lg-9">@(Model.ReportsToNavigation == null ? "Sin asignar" : Model.ReportsToNavigation.FirstName + " " + Model.ReportsToNavigation.LastName)</dd>
+    <dt class="col-sm-4 col-lg-3">Referencia de fotografía</dt><dd class="col-sm-8 col-lg-9">@(Model.PhotoPath)</dd>
+</dl>

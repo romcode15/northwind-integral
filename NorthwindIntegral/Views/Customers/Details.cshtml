@@ -1,0 +1,6 @@
+@model NorthwindIntegral.Models.Customer
+@{ ViewData["Title"] = "Detalles · Clientes"; }
+<h1>Detalle del registro</h1><p class="text-muted">Clientes</p>
+<partial name="_Record" model="Model" />
+<a asp-action="Edit" asp-route-id="@Model.CustomerId" class="btn btn-primary">Editar</a>
+<a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>

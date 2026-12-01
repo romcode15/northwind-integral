@@ -1,0 +1,28 @@
+@model IEnumerable<NorthwindIntegral.Models.Customer>
+@{ ViewData["Title"] = "Clientes"; }
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><h1>Clientes</h1><p class="text-muted mb-0">Consulta y administra los registros de Northwind.</p></div>
+    <a asp-action="Create" class="btn btn-primary">Crear registro</a>
+</div>
+<partial name="_OperationMessage" />
+<p>Total de registros: <strong>@ViewBag.TotalRecords</strong></p>
+<div class="table-responsive"><table class="table table-striped table-hover align-middle">
+    <thead class="table-light"><tr><th>Código de cliente</th><th>Empresa</th><th>Contacto</th><th>Ciudad</th><th>País</th><th>Acciones</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr data-record-key="@(item.CustomerId)"><td>@(item.CustomerId)</td><td>@(item.CompanyName)</td><td>@(item.ContactName)</td><td>@(item.City)</td><td>@(item.Country)</td>
+            <td class="text-nowrap">
+                <a asp-action="Details" asp-route-id="@item.CustomerId" class="btn btn-sm btn-outline-secondary">Detalles</a>
+                <a asp-action="Edit" asp-route-id="@item.CustomerId" class="btn btn-sm btn-outline-primary">Editar</a>
+                <a asp-action="Delete" asp-route-id="@item.CustomerId" class="btn btn-sm btn-outline-danger">Eliminar</a>
+            </td>
+        </tr>
+    }
+    @if (!Model.Any())
+    {
+        <tr><td colspan="6" class="text-center text-muted py-4">Todavía no hay registros.</td></tr>
+    }
+    </tbody>
+</table></div>
+<partial name="_Pagination" />
