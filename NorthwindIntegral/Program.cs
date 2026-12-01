@@ -1,7 +1,17 @@
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using NorthwindIntegral.Data;
+
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("en-US");
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("es");
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddDbContext<NorthwindContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("NorthwindDb")
+        ?? throw new InvalidOperationException("Falta configurar ConnectionStrings:NorthwindDb en User Secrets.")));
 
 var app = builder.Build();
 
