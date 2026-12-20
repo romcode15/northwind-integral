@@ -6,7 +6,7 @@
     <dt class="col-sm-4">Correo electrónico</dt><dd class="col-sm-8">@Model.Email</dd>
     <dt class="col-sm-4">Correo confirmado</dt><dd class="col-sm-8">@(Model.Confirmed ? "Sí" : "Pendiente")</dd>
     <dt class="col-sm-4">Autenticación multifactor</dt><dd class="col-sm-8">@(Model.Mfa ? "Activa" : "Inactiva")</dd>
-    <dt class="col-sm-4">Permisos</dt><dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Roles) ? "Consulta" : Model.Roles)</dd>
+    <dt class="col-sm-4">Perfil de acceso</dt><dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Roles) ? "Pendiente de asignación" : Model.Roles)</dd>
 </dl>
 <a asp-page="./TwoFactorAuthentication" class="btn btn-primary">Configurar autenticación multifactor</a>
 <a asp-page="./ChangePassword" class="btn btn-outline-secondary">Administrar contraseña</a>

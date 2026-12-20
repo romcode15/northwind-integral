@@ -1,3 +1,4 @@
+using NorthwindIntegral.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using NorthwindIntegral.Models;
 
 namespace NorthwindIntegral.Controllers;
 
+[ModulePermission("Employees")]
 public class EmployeesController(NorthwindContext context) : NorthwindController(context)
 {
     private IQueryable<Employee> Query() => Context.Employees.Include(x => x.ReportsToNavigation);
@@ -20,6 +22,7 @@ public class EmployeesController(NorthwindContext context) : NorthwindController
         return model is null ? NotFound() : View(model);
     }
 
+    [ModulePermission("Employees", ModuleOperation.Create)]
     public async Task<IActionResult> Create()
     {
         var model = new Employee();
@@ -27,8 +30,8 @@ public class EmployeesController(NorthwindContext context) : NorthwindController
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Employees", ModuleOperation.Create)]
     public async Task<IActionResult> Create([Bind("LastName,FirstName,Title,TitleOfCourtesy,BirthDate,HireDate,Address,City,Region,PostalCode,Country,HomePhone,Extension,Notes,ReportsTo,PhotoPath")] Employee model)
     {
         await ValidateFormAsync(model);
@@ -39,6 +42,7 @@ public class EmployeesController(NorthwindContext context) : NorthwindController
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Employees", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(short? id)
     {
         if (id is null) return NotFound();
@@ -50,8 +54,8 @@ public class EmployeesController(NorthwindContext context) : NorthwindController
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Employees", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(short id, [Bind("EmployeeId,LastName,FirstName,Title,TitleOfCourtesy,BirthDate,HireDate,Address,City,Region,PostalCode,Country,HomePhone,Extension,Notes,ReportsTo,PhotoPath")] Employee model)
     {
         ViewBag.IsEdit = true;
@@ -82,6 +86,7 @@ public class EmployeesController(NorthwindContext context) : NorthwindController
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Employees", ModuleOperation.Delete)]
     public async Task<IActionResult> Delete(short? id)
     {
         if (id is null) return NotFound();
@@ -91,8 +96,8 @@ public class EmployeesController(NorthwindContext context) : NorthwindController
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [ModulePermission("Employees", ModuleOperation.Delete)]
     public async Task<IActionResult> DeleteConfirmed(short id)
     {
         var model = await Query().FirstOrDefaultAsync(x => x.EmployeeId == id);

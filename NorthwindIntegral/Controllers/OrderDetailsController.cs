@@ -1,3 +1,4 @@
+using NorthwindIntegral.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using NorthwindIntegral.Models;
 
 namespace NorthwindIntegral.Controllers;
 
+[ModulePermission("OrderDetails")]
 public class OrderDetailsController(NorthwindContext context) : NorthwindController(context)
 {
     private IQueryable<OrderDetail> Query() => Context.OrderDetails.Include(x => x.Order).Include(x => x.Product);
@@ -20,6 +22,7 @@ public class OrderDetailsController(NorthwindContext context) : NorthwindControl
         return model is null ? NotFound() : View(model);
     }
 
+    [ModulePermission("OrderDetails", ModuleOperation.Create)]
     public async Task<IActionResult> Create()
     {
         var model = new OrderDetail();
@@ -27,8 +30,8 @@ public class OrderDetailsController(NorthwindContext context) : NorthwindControl
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("OrderDetails", ModuleOperation.Create)]
     public async Task<IActionResult> Create([Bind("OrderId,ProductId,UnitPrice,Quantity,Discount")] OrderDetail model)
     {
         await ValidateFormAsync(model);
@@ -41,6 +44,7 @@ public class OrderDetailsController(NorthwindContext context) : NorthwindControl
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("OrderDetails", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit([FromQuery] short? orderId, [FromQuery] short? productId)
     {
         if (orderId is null || productId is null) return NotFound();
@@ -53,8 +57,8 @@ public class OrderDetailsController(NorthwindContext context) : NorthwindControl
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("OrderDetails", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit([FromQuery] short orderId, [FromQuery] short productId, [Bind("OrderId,ProductId,UnitPrice,Quantity,Discount")] OrderDetail model)
     {
         ViewBag.IsEdit = true;
@@ -98,6 +102,7 @@ public class OrderDetailsController(NorthwindContext context) : NorthwindControl
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("OrderDetails", ModuleOperation.Delete)]
     public async Task<IActionResult> Delete([FromQuery] short? orderId, [FromQuery] short? productId)
     {
         if (orderId is null || productId is null) return NotFound();
@@ -107,8 +112,8 @@ public class OrderDetailsController(NorthwindContext context) : NorthwindControl
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [ModulePermission("OrderDetails", ModuleOperation.Delete)]
     public async Task<IActionResult> DeleteConfirmed([FromQuery] short orderId, [FromQuery] short productId)
     {
         var model = await Query().FirstOrDefaultAsync(x => x.OrderId == orderId && x.ProductId == productId);

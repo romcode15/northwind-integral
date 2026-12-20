@@ -170,6 +170,8 @@ namespace NorthwindIntegral.Areas.Identity.Pages.Account
 
                 var result = await _userManager.CreateAsync(user);
                 if (result.Succeeded)
+                    result = await _userManager.AddToRoleAsync(user, NorthwindIntegral.Security.AppRoles.Customer);
+                if (result.Succeeded)
                 {
                     result = await _userManager.AddLoginAsync(user, info);
                     if (result.Succeeded)

@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$BootstrapAdmin, [switch]$DemoSeller, [switch]$Google, [switch]$Smtp)
+param([switch]$BootstrapAdmin, [switch]$DemoSeller, [switch]$DemoCustomer, [switch]$DemoReader, [switch]$Google, [switch]$Smtp)
 
 $ErrorActionPreference = 'Stop'
 $projectFile = Join-Path (Split-Path -Parent $PSScriptRoot) 'NorthwindIntegral.csproj'
@@ -31,10 +31,11 @@ function Save-Setting([string]$Key, [string]$Prompt, [switch]$Secret, [switch]$I
     }
 }
 
-if (-not ($BootstrapAdmin -or $DemoSeller -or $Google -or $Smtp)) {
-    throw 'Indica -BootstrapAdmin, -DemoSeller, -Google o -Smtp. Puedes combinarlos.'
+if (-not ($BootstrapAdmin -or $DemoSeller -or $DemoCustomer -or $DemoReader -or $Google -or $Smtp)) {
+    throw 'Indica -BootstrapAdmin, -DemoSeller, -DemoCustomer, -DemoReader, -Google o -Smtp. Puedes combinarlos.'
 }
-foreach ($account in @(@{Enabled=$BootstrapAdmin;Section='BootstrapAdmin'}, @{Enabled=$DemoSeller;Section='DemoSeller'})) {
+foreach ($account in @(@{Enabled=$BootstrapAdmin;Section='BootstrapAdmin'}, @{Enabled=$DemoSeller;Section='DemoSeller'},
+    @{Enabled=$DemoCustomer;Section='DemoCustomer'}, @{Enabled=$DemoReader;Section='DemoReader'})) {
     if ($account.Enabled) {
         Save-Setting "$($account.Section):Email" "Correo de $($account.Section)"
         Save-Setting "$($account.Section):Password" 'Contrasena (minimo 12 caracteres, mayuscula, minuscula, numero y simbolo)' -Secret -IdentityPassword
@@ -56,4 +57,4 @@ if ($Smtp) {
     if ($LASTEXITCODE -ne 0) { throw 'No se pudo activar SMTP.' }
 }
 Write-Host 'Configuracion guardada fuera del repositorio. Reinicia la aplicacion para cargarla.'
-if ($BootstrapAdmin -or $DemoSeller) { Write-Host 'Ejecuta scripts\Initialize-Security.ps1 para crear las cuentas del laboratorio.' }
+if ($BootstrapAdmin -or $DemoSeller -or $DemoCustomer -or $DemoReader) { Write-Host 'Ejecuta scripts\Initialize-Security.ps1 para crear las cuentas del laboratorio.' }

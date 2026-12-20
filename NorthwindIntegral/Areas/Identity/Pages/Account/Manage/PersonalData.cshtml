@@ -1,0 +1,13 @@
+@page
+@model PersonalDataModel
+@{ ViewData["Title"] = "Datos personales"; ViewData["ActivePage"] = ManageNavPages.PersonalData; }
+<h3>Datos personales</h3><p class="text-muted">Puedes descargar la información asociada con tu cuenta.</p>
+<form asp-page="DownloadPersonalData" method="post"><button class="btn btn-outline-primary" type="submit">Descargar mis datos</button></form>
+@if (User.IsInRole("Administrador"))
+{
+    <p class="help-note">Para eliminar una cuenta administradora, otro administrador debe cambiar primero su perfil. Así se conserva el acceso de administración del sistema.</p>
+}
+else
+{
+    <section class="surface-panel mt-4"><h4 class="h6">Eliminar mi cuenta</h4><p class="text-muted small">La eliminación de la cuenta es permanente. Revisa tus datos antes de continuar.</p><a asp-page="DeletePersonalData" class="btn btn-outline-danger">Revisar eliminación</a></section>
+}

@@ -8,7 +8,7 @@ using NorthwindIntegral.Services;
 
 namespace NorthwindIntegral.Controllers;
 
-[Authorize(Roles = AppRoles.Administrator)]
+[ModulePermission("Notifications")]
 public sealed class NotificationsController(NotificationContext context, IOptions<EmailOptions> options) : Controller
 {
     public async Task<IActionResult> Index()

@@ -1,3 +1,4 @@
+using NorthwindIntegral.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using NorthwindIntegral.Models;
 
 namespace NorthwindIntegral.Controllers;
 
+[ModulePermission("Customers")]
 public class CustomersController(NorthwindContext context) : NorthwindController(context)
 {
     private IQueryable<Customer> Query() => Context.Customers;
@@ -20,6 +22,7 @@ public class CustomersController(NorthwindContext context) : NorthwindController
         return model is null ? NotFound() : View(model);
     }
 
+    [ModulePermission("Customers", ModuleOperation.Create)]
     public async Task<IActionResult> Create()
     {
         var model = new Customer();
@@ -27,8 +30,8 @@ public class CustomersController(NorthwindContext context) : NorthwindController
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Customers", ModuleOperation.Create)]
     public async Task<IActionResult> Create([Bind("CustomerId,CompanyName,ContactName,ContactTitle,Address,City,Region,PostalCode,Country,Phone,Fax")] Customer model)
     {
         await ValidateFormAsync(model);
@@ -41,6 +44,7 @@ public class CustomersController(NorthwindContext context) : NorthwindController
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Customers", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(string? id)
     {
         if (id is null) return NotFound();
@@ -52,8 +56,8 @@ public class CustomersController(NorthwindContext context) : NorthwindController
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Customers", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(string id, [Bind("CustomerId,CompanyName,ContactName,ContactTitle,Address,City,Region,PostalCode,Country,Phone,Fax")] Customer model)
     {
         ViewBag.IsEdit = true;
@@ -78,6 +82,7 @@ public class CustomersController(NorthwindContext context) : NorthwindController
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Customers", ModuleOperation.Delete)]
     public async Task<IActionResult> Delete(string? id)
     {
         if (id is null) return NotFound();
@@ -87,8 +92,8 @@ public class CustomersController(NorthwindContext context) : NorthwindController
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [ModulePermission("Customers", ModuleOperation.Delete)]
     public async Task<IActionResult> DeleteConfirmed(string id)
     {
         var model = await Query().FirstOrDefaultAsync(x => x.CustomerId == id);

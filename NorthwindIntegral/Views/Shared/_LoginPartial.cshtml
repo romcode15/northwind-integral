@@ -3,6 +3,7 @@
 <div class="d-flex align-items-center gap-2 flex-wrap">
 @if (SignInManager.IsSignedIn(User))
 {
+    <span class="profile-badge small d-none d-md-inline-flex">@ModulePermissions.Profile(User)</span>
     <a class="btn btn-sm btn-outline-secondary" asp-area="Identity" asp-page="/Account/Manage/Index" title="Mi cuenta y autenticación multifactor">Mi cuenta</a>
     <form class="d-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/Account/Login", new { area = "Identity" })" method="post">
         <button type="submit" class="btn btn-sm btn-outline-secondary">Cerrar sesión</button>

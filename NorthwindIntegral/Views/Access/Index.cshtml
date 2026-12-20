@@ -1,12 +1,25 @@
-@model IReadOnlyList<NorthwindIntegral.Controllers.UserAccessSummary>
-@{ ViewData["Title"] = "Permisos de usuarios"; }
-<h1>Permisos de usuarios</h1>
-<p>Las cuentas nuevas pueden consultar Northwind. Solo Administrador y Vendedor pueden modificar los registros.</p>
+@model UsersPage
+@{ ViewData["Title"] = "Usuarios y perfiles"; }
+<section class="workspace-heading"><div><p class="eyebrow">ADMINISTRACIÓN</p><h1>Usuarios y perfiles</h1><p class="text-muted">Organiza quién puede consultar y gestionar cada área de Northwind.</p></div><a asp-action="Permissions" class="btn btn-outline-primary">Ver matriz de permisos</a></section>
 <partial name="_OperationMessage" />
-<div class="table-responsive"><table class="table table-striped align-middle">
-<thead><tr><th>Correo</th><th>Confirmado</th><th>MFA</th><th>Roles</th><th>Acción</th></tr></thead>
-<tbody>@foreach (var item in Model)
-{
-    <tr><td>@item.Email</td><td>@(item.Confirmed ? "Sí" : "No")</td><td>@(item.Mfa ? "Activo" : "Inactivo")</td><td>@item.Roles</td>
-    <td>@if (string.IsNullOrEmpty(item.Roles)) { <form asp-action="GrantSeller" method="post"><input type="hidden" name="id" value="@item.Id" /><button class="btn btn-sm btn-outline-primary">Asignar Vendedor</button></form> }</td></tr>
-}</tbody></table></div>
+<form method="get" class="filter-bar">
+    <div class="filter-search"><label class="form-label" for="userSearch">Buscar por correo</label><input id="userSearch" name="search" value="@Model.Search" class="form-control" placeholder="Correo electrónico" maxlength="120" /></div>
+    <div><label class="form-label" for="userRole">Perfil</label><select id="userRole" name="role" class="form-select"><option value="">Todos los perfiles</option>@foreach (var role in AppRoles.All) { <option selected="@(role == Model.Role)" value="@role">@role</option> }</select></div>
+    <button class="btn btn-primary" type="submit">Buscar</button><a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+</form>
+<p class="list-summary">@Model.Total cuentas encontradas</p>
+<div class="table-responsive"><table class="table align-middle table-hover">
+    <thead><tr><th>Cuenta</th><th>Perfil de acceso</th><th>Verificación</th><th>Seguridad adicional</th><th>Acción</th></tr></thead>
+    <tbody>@foreach (var item in Model.Users)
+    {
+        <tr data-user-id="@item.Id"><td><strong>@item.Email</strong>@if (item.Id == Model.CurrentUserId) { <span class="d-block text-muted small">Tu cuenta</span> }</td>
+            <td>@foreach (var role in item.Roles) { <span class="profile-badge small">@role</span> }@if (!item.Roles.Any()) { <span class="text-muted">Sin perfil</span> }</td>
+            <td><span class="state-badge @(item.Confirmed ? "success" : "pending")">@(item.Confirmed ? "Correo confirmado" : "Por confirmar")</span></td>
+            <td>@(item.Mfa ? "MFA activo" : "MFA sin activar")</td>
+            <td>@if (item.Id != Model.CurrentUserId) { <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Cambiar perfil</a> } else { <span class="small text-muted">Protegida</span> }</td></tr>
+    }
+    @if (!Model.Users.Any()) { <tr><td colspan="5"><div class="empty-state"><h2>No encontramos cuentas</h2><p>Prueba con otro correo o cambia el filtro de perfil.</p></div></td></tr> }
+    </tbody>
+</table></div>
+<div class="d-flex justify-content-between align-items-center mt-3"><span class="small text-muted">Página @Model.Page de @Model.Pages</span><nav aria-label="Páginas de usuarios" class="d-flex gap-2">@if (Model.Page > 1) { <a class="btn btn-sm btn-outline-secondary" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search" asp-route-role="@Model.Role">Anterior</a> }@if (Model.Page < Model.Pages) { <a class="btn btn-sm btn-outline-secondary" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search" asp-route-role="@Model.Role">Siguiente</a> }</nav></div>
+<p class="help-note">Al cambiar el perfil se retiran los permisos anteriores. La cuenta deberá volver a iniciar sesión para continuar.</p>

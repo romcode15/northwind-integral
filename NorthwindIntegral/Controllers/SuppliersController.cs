@@ -1,3 +1,4 @@
+using NorthwindIntegral.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using NorthwindIntegral.Models;
 
 namespace NorthwindIntegral.Controllers;
 
+[ModulePermission("Suppliers")]
 public class SuppliersController(NorthwindContext context) : NorthwindController(context)
 {
     private IQueryable<Supplier> Query() => Context.Suppliers;
@@ -20,6 +22,7 @@ public class SuppliersController(NorthwindContext context) : NorthwindController
         return model is null ? NotFound() : View(model);
     }
 
+    [ModulePermission("Suppliers", ModuleOperation.Create)]
     public async Task<IActionResult> Create()
     {
         var model = new Supplier();
@@ -27,8 +30,8 @@ public class SuppliersController(NorthwindContext context) : NorthwindController
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Suppliers", ModuleOperation.Create)]
     public async Task<IActionResult> Create([Bind("CompanyName,ContactName,ContactTitle,Address,City,Region,PostalCode,Country,Phone,Fax,Homepage")] Supplier model)
     {
         await ValidateFormAsync(model);
@@ -39,6 +42,7 @@ public class SuppliersController(NorthwindContext context) : NorthwindController
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Suppliers", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(short? id)
     {
         if (id is null) return NotFound();
@@ -50,8 +54,8 @@ public class SuppliersController(NorthwindContext context) : NorthwindController
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Suppliers", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(short id, [Bind("SupplierId,CompanyName,ContactName,ContactTitle,Address,City,Region,PostalCode,Country,Phone,Fax,Homepage")] Supplier model)
     {
         ViewBag.IsEdit = true;
@@ -77,6 +81,7 @@ public class SuppliersController(NorthwindContext context) : NorthwindController
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Suppliers", ModuleOperation.Delete)]
     public async Task<IActionResult> Delete(short? id)
     {
         if (id is null) return NotFound();
@@ -86,8 +91,8 @@ public class SuppliersController(NorthwindContext context) : NorthwindController
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [ModulePermission("Suppliers", ModuleOperation.Delete)]
     public async Task<IActionResult> DeleteConfirmed(short id)
     {
         var model = await Query().FirstOrDefaultAsync(x => x.SupplierId == id);

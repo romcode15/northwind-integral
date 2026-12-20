@@ -1,3 +1,4 @@
+using NorthwindIntegral.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using NorthwindIntegral.Models;
 
 namespace NorthwindIntegral.Controllers;
 
+[ModulePermission("Shippers")]
 public class ShippersController(NorthwindContext context) : NorthwindController(context)
 {
     private IQueryable<Shipper> Query() => Context.Shippers;
@@ -20,6 +22,7 @@ public class ShippersController(NorthwindContext context) : NorthwindController(
         return model is null ? NotFound() : View(model);
     }
 
+    [ModulePermission("Shippers", ModuleOperation.Create)]
     public async Task<IActionResult> Create()
     {
         var model = new Shipper();
@@ -27,8 +30,8 @@ public class ShippersController(NorthwindContext context) : NorthwindController(
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Shippers", ModuleOperation.Create)]
     public async Task<IActionResult> Create([Bind("CompanyName,Phone")] Shipper model)
     {
         await ValidateFormAsync(model);
@@ -39,6 +42,7 @@ public class ShippersController(NorthwindContext context) : NorthwindController(
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Shippers", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(short? id)
     {
         if (id is null) return NotFound();
@@ -50,8 +54,8 @@ public class ShippersController(NorthwindContext context) : NorthwindController(
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Shippers", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(short id, [Bind("ShipperId,CompanyName,Phone")] Shipper model)
     {
         ViewBag.IsEdit = true;
@@ -68,6 +72,7 @@ public class ShippersController(NorthwindContext context) : NorthwindController(
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Shippers", ModuleOperation.Delete)]
     public async Task<IActionResult> Delete(short? id)
     {
         if (id is null) return NotFound();
@@ -77,8 +82,8 @@ public class ShippersController(NorthwindContext context) : NorthwindController(
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [ModulePermission("Shippers", ModuleOperation.Delete)]
     public async Task<IActionResult> DeleteConfirmed(short id)
     {
         var model = await Query().FirstOrDefaultAsync(x => x.ShipperId == id);

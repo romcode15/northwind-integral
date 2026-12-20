@@ -1,3 +1,4 @@
+using NorthwindIntegral.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NorthwindIntegral.Data;
@@ -6,6 +7,7 @@ using Npgsql;
 
 namespace NorthwindIntegral.Controllers;
 
+[ModulePermission("Categories")]
 public class CategoriesController(NorthwindContext context) : Controller
 {
     private readonly NorthwindContext _context = context;
@@ -35,10 +37,11 @@ public class CategoriesController(NorthwindContext context) : Controller
         return category is null ? NotFound() : View(category);
     }
 
+    [ModulePermission("Categories", ModuleOperation.Create)]
     public IActionResult Create() => View(new Category());
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Categories", ModuleOperation.Create)]
     public async Task<IActionResult> Create([Bind("CategoryName,Description")] Category category)
     {
         if (!ModelState.IsValid) return View(category);
@@ -49,6 +52,7 @@ public class CategoriesController(NorthwindContext context) : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Categories", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(short? id)
     {
         if (id is null) return NotFound();
@@ -56,8 +60,8 @@ public class CategoriesController(NorthwindContext context) : Controller
         return category is null ? NotFound() : View(category);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Categories", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(short id, [Bind("CategoryId,CategoryName,Description")] Category form)
     {
         if (id != form.CategoryId) return NotFound();
@@ -77,6 +81,7 @@ public class CategoriesController(NorthwindContext context) : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Categories", ModuleOperation.Delete)]
     public async Task<IActionResult> Delete(short? id)
     {
         if (id is null) return NotFound();
@@ -86,8 +91,8 @@ public class CategoriesController(NorthwindContext context) : Controller
         return View(category);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [ModulePermission("Categories", ModuleOperation.Delete)]
     public async Task<IActionResult> DeleteConfirmed(short id)
     {
         var category = await _context.Categories.FindAsync(id);

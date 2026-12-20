@@ -1,3 +1,4 @@
+using NorthwindIntegral.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using NorthwindIntegral.Models;
 
 namespace NorthwindIntegral.Controllers;
 
+[ModulePermission("Regions")]
 public class RegionsController(NorthwindContext context) : NorthwindController(context)
 {
     private IQueryable<Region> Query() => Context.Regions;
@@ -20,6 +22,7 @@ public class RegionsController(NorthwindContext context) : NorthwindController(c
         return model is null ? NotFound() : View(model);
     }
 
+    [ModulePermission("Regions", ModuleOperation.Create)]
     public async Task<IActionResult> Create()
     {
         var model = new Region();
@@ -27,8 +30,8 @@ public class RegionsController(NorthwindContext context) : NorthwindController(c
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Regions", ModuleOperation.Create)]
     public async Task<IActionResult> Create([Bind("RegionDescription")] Region model)
     {
         await ValidateFormAsync(model);
@@ -39,6 +42,7 @@ public class RegionsController(NorthwindContext context) : NorthwindController(c
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Regions", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(short? id)
     {
         if (id is null) return NotFound();
@@ -50,8 +54,8 @@ public class RegionsController(NorthwindContext context) : NorthwindController(c
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Regions", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(short id, [Bind("RegionId,RegionDescription")] Region model)
     {
         ViewBag.IsEdit = true;
@@ -67,6 +71,7 @@ public class RegionsController(NorthwindContext context) : NorthwindController(c
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Regions", ModuleOperation.Delete)]
     public async Task<IActionResult> Delete(short? id)
     {
         if (id is null) return NotFound();
@@ -76,8 +81,8 @@ public class RegionsController(NorthwindContext context) : NorthwindController(c
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [ModulePermission("Regions", ModuleOperation.Delete)]
     public async Task<IActionResult> DeleteConfirmed(short id)
     {
         var model = await Query().FirstOrDefaultAsync(x => x.RegionId == id);

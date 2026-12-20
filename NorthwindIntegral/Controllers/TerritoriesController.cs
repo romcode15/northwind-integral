@@ -1,3 +1,4 @@
+using NorthwindIntegral.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using NorthwindIntegral.Models;
 
 namespace NorthwindIntegral.Controllers;
 
+[ModulePermission("Territories")]
 public class TerritoriesController(NorthwindContext context) : NorthwindController(context)
 {
     private IQueryable<Territory> Query() => Context.Territories.Include(x => x.Region);
@@ -20,6 +22,7 @@ public class TerritoriesController(NorthwindContext context) : NorthwindControll
         return model is null ? NotFound() : View(model);
     }
 
+    [ModulePermission("Territories", ModuleOperation.Create)]
     public async Task<IActionResult> Create()
     {
         var model = new Territory();
@@ -27,8 +30,8 @@ public class TerritoriesController(NorthwindContext context) : NorthwindControll
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Territories", ModuleOperation.Create)]
     public async Task<IActionResult> Create([Bind("TerritoryId,TerritoryDescription,RegionId")] Territory model)
     {
         await ValidateFormAsync(model);
@@ -41,6 +44,7 @@ public class TerritoriesController(NorthwindContext context) : NorthwindControll
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Territories", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(string? id)
     {
         if (id is null) return NotFound();
@@ -52,8 +56,8 @@ public class TerritoriesController(NorthwindContext context) : NorthwindControll
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Territories", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(string id, [Bind("TerritoryId,TerritoryDescription,RegionId")] Territory model)
     {
         ViewBag.IsEdit = true;
@@ -70,6 +74,7 @@ public class TerritoriesController(NorthwindContext context) : NorthwindControll
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Territories", ModuleOperation.Delete)]
     public async Task<IActionResult> Delete(string? id)
     {
         if (id is null) return NotFound();
@@ -79,8 +84,8 @@ public class TerritoriesController(NorthwindContext context) : NorthwindControll
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [ModulePermission("Territories", ModuleOperation.Delete)]
     public async Task<IActionResult> DeleteConfirmed(string id)
     {
         var model = await Query().FirstOrDefaultAsync(x => x.TerritoryId == id);

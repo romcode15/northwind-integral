@@ -5,7 +5,8 @@ Aplicación web para administrar el catálogo, las ventas y la organización de 
 ## Funcionalidades
 
 - **Gestión comercial:** doce módulos CRUD con validaciones, relaciones legibles, indicadores y paginación de cinco registros por página.
-- **Consultas LINQ:** cincuenta consultas y reportes disponibles desde Productos, con filtros, ordenación, agrupaciones, proyecciones y relaciones entre entidades.
+- **Experiencia por perfil:** navegación, panel y botones adaptados a Administrador, Vendedor, Cliente y Consulta. El catálogo de Cliente incorpora búsqueda y filtros por categoría.
+- **Análisis de datos:** cincuenta consultas y reportes en una sección independiente del catálogo, con filtros, agrupaciones, proyecciones y relaciones entre entidades.
 - **Identidad y permisos:** registro, confirmación de correo, recuperación de contraseña y autorización por roles.
 - **Autenticación multifactor:** vinculación mediante QR, códigos TOTP y códigos de recuperación de un solo uso.
 - **Acceso con Google:** asociación de la identidad externa con una cuenta local, conservando los requisitos de confirmación y MFA.
@@ -93,9 +94,12 @@ Las credenciales se guardan fuera del repositorio. User Secrets es una herramien
 
 | Área | Módulos |
 |---|---|
-| Catálogo | Categorías, Productos y Proveedores |
-| Ventas | Clientes, Pedidos, Detalles de pedidos y Transportistas |
-| Organización | Empleados, Asignaciones de territorios, Territorios, Regiones y Estados de EE. UU. |
+| Catálogo | Productos y Categorías |
+| Ventas | Clientes, Pedidos y Detalles de pedidos |
+| Proveedores y envíos | Proveedores y Transportistas |
+| Equipo y territorios | Empleados, Asignaciones de territorios, Territorios, Regiones y Estados de EE. UU. |
+| Análisis | Consultas avanzadas, disponibles para Administrador, Vendedor y Consulta |
+| Administración | Usuarios y perfiles, matriz de permisos y notificaciones |
 
 Los módulos incluyen listado, consulta de detalle, creación, edición y eliminación. Las relaciones se presentan con nombres descriptivos y se impide eliminar registros con dependencias. Detalles de pedidos y Asignaciones de territorios conservan sus claves compuestas; los cambios de asociación se realizan de forma transaccional.
 
@@ -104,16 +108,21 @@ Los módulos incluyen listado, consulta de detalle, creación, edición y elimin
 | Cuenta o rol | Permisos |
 |---|---|
 | Sin sesión | Páginas públicas de cuenta y recursos estáticos |
-| Cuenta confirmada sin roles | Consulta de módulos y administración de su propia cuenta |
-| Vendedor | Consulta y modificación de registros comerciales |
-| Administrador | Gestión comercial, asignación de Vendedor y administración de notificaciones |
+| Cliente | Consulta de productos y categorías, sin acceso a datos comerciales internos |
+| Consulta | Lectura de catálogo, ventas, proveedores, transportistas y análisis |
+| Vendedor | Consulta comercial; creación y edición de productos, categorías, clientes, pedidos y detalles |
+| Administrador | Gestión completa, eliminaciones, usuarios, perfiles, equipo, territorios y notificaciones |
 
-Las cuentas registradas con contraseña o Google deben confirmar su correo y no reciben roles automáticamente. **Permisos de usuarios** permite al administrador asignar Vendedor; la cuenta debe volver a iniciar sesión para cargar ese permiso. Los formularios de escritura requieren autorización y protección antiforgery.
+Las cuentas registradas con contraseña o Google deben confirmar su correo y reciben únicamente el perfil **Cliente**. Los usuarios existentes sin roles también reciben ese perfil al ejecutar la inicialización. Los usuarios de aplicación son cuentas Identity: no se vinculan automáticamente con los registros comerciales de clientes o empleados.
 
-Para provisionar un vendedor de desarrollo:
+**Usuarios y perfiles** permite al administrador reemplazar el perfil de otra cuenta. Se retiran los roles anteriores, se invalida la sesión en su siguiente solicitud y se mantiene la protección del último administrador. Un administrador no puede cambiar su propio perfil. La matriz visible se obtiene de la misma definición que utilizan las políticas del servidor y los botones.
+
+Los permisos se aplican tanto a GET como a POST. Ocultar opciones de navegación no sustituye la autorización de las rutas. `Security/ModulePermissions.cs` contiene la matriz central y `Security/PermissionSessionValidator.cs` comprueba la versión de permisos de cada sesión. Esta verificación añade una consulta por solicitud autenticada y permite retirar permisos sin interrumpir la configuración de MFA.
+
+Para preparar cuentas de desarrollo de los demás perfiles:
 
 ```powershell
-.\scripts\Configure-Security.ps1 -DemoSeller
+.\scripts\Configure-Security.ps1 -DemoSeller -DemoCustomer -DemoReader
 .\scripts\Initialize-Security.ps1
 ```
 
@@ -165,8 +174,9 @@ NorthwindIntegral/
   Data/                 Contextos, relaciones y migraciones delimitadas
   EmailTemplates/       Plantillas HTML de pedidos y confirmación
   Models/               Entidades, validaciones y modelos de reportes
-  Security/             Roles, inicialización y errores de Identity
+  Security/             Matriz de permisos, sesiones, roles e inicialización
   Services/             Renderizado, cola y transporte SMTP
+  TagHelpers/           Visibilidad de acciones según la matriz de permisos
   Views/                Vistas MVC y diseños de cuenta y panel
   scripts/              Configuración y verificadores funcionales
   wwwroot/              Estilos, scripts y dependencias de interfaz
@@ -183,11 +193,30 @@ Desde `NorthwindIntegral`:
 ```powershell
 dotnet build
 python -X utf8 .\scripts\Verify-Security.py
+python -X utf8 .\scripts\Verify-Authorization.py
 ```
 
 El verificador crea una base PostgreSQL temporal con prefijo `nw_security_`, restaura Northwind y elimina únicamente esa base al finalizar. Requiere permiso local para crear bases y las herramientas PostgreSQL disponibles; también busca la instalación habitual de PostgreSQL 18 en Windows.
 
-Las pruebas utilizan cuentas efímeras y un receptor SMTP de loopback. Comprueban confirmación, permisos, bloqueo temporal, MFA, recuperación, notificaciones, reintentos, concurrencia y regresión CRUD. El resultado se genera en `artifacts/security-verification.json`, excluido de Git. La autorización real de Google y la entrega a un buzón externo se comprueban manualmente.
+Las pruebas utilizan cuentas efímeras y un receptor SMTP de loopback. Comprueban confirmación, permisos, bloqueo temporal, MFA, recuperación, notificaciones, reintentos, concurrencia y regresión CRUD. El segundo verificador comprueba los cuatro perfiles, los botones, los accesos directos GET/POST, las consultas y la retirada de permisos con una sesión iniciada. Sus resultados se generan en `artifacts/security-verification.json` y `artifacts/authorization-verification.json`, excluidos de Git. La autorización real de Google y la entrega a un buzón externo se comprueban manualmente.
+
+El verificador independiente `Verify-Modules.py` necesita una sesión de Administrador para comprobar los doce CRUD completos. Los permisos de Vendedor ya no incluyen eliminaciones ni administración de equipo o referencias.
+
+## Preparar publicación local en IIS
+
+Desde `NorthwindIntegral`, generar los archivos de publicación:
+
+```powershell
+.\scripts\Publish-Application.ps1
+```
+
+El script ejecuta `dotnet publish --configuration Release` y verifica el ensamblado, `web.config` y las plantillas de correo. El resultado se guarda en `artifacts/iis-publish`, fuera de Git.
+
+Para ejecutarlo en IIS se requiere habilitar IIS en Windows e instalar el Hosting Bundle compatible con .NET 10. Crear un sitio con una carpeta física de publicación y un Application Pool dedicado en **No Managed Code**. Configurar HTTPS y conceder a la identidad del sitio los permisos de lectura necesarios; preparar también la persistencia de Data Protection para conservar las claves de cookies y confirmación entre reinicios.
+
+Configurar `ConnectionStrings__NorthwindDb` para el proceso de IIS mediante una configuración externa con acceso limitado. User Secrets no se publica ni se carga automáticamente en Production. Las cuentas de prueba se provisionan antes, desde Development: la publicación no crea administradores predeterminados. Si cambia la dirección del sitio, actualizar la URI de retorno autorizada de Google y comprobar las direcciones de los enlaces de correo.
+
+La validación de IIS debe realizarse con `dotnet run` detenido y repetir inicio y cierre de sesión, navegación, datos y restricciones de los cuatro perfiles. Generar una carpeta de publicación no acredita por sí solo que el sitio funcione en IIS. Consultar la [guía oficial de publicación de ASP.NET Core en IIS](https://learn.microsoft.com/en-us/aspnet/core/tutorials/publish-to-iis?view=aspnetcore-10.0).
 
 [`database/verify_northwind.sql`](database/verify_northwind.sql) permite revisar cantidades, relaciones y claves comerciales. [`database/verify_security.sql`](database/verify_security.sql) consulta estados de Identity, asociaciones externas, roles y notificaciones sin seleccionar secretos.
 

@@ -307,7 +307,7 @@ def main():
         for module in ['Categories', 'Customers', 'Employees', 'EmployeeTerritories', 'OrderDetails',
                        'Orders', 'Products', 'Regions', 'Shippers', 'Suppliers', 'Territories', 'UsStates']:
             require(admin_browser.request('/' + module)[0] == 200, 'No abre un modulo comercial existente.')
-        require(admin_browser.request('/Products?ejercicio=1')[0] == 200, 'No abre el ejercicio LINQ.')
+        require(admin_browser.request('/Reports/Linq?ejercicio=1')[0] == 200, 'No abre la consulta LINQ.')
         passed('Regresion', 'Doce modulos y LINQ', 'Listados disponibles con autenticacion')
 
         registration = Browser(base)
@@ -351,10 +351,10 @@ def main():
         link = wait_for(confirmation, 'No llego el correo de confirmacion al SMTP local.')
         require(registration.request(link)[0] == 200, 'No se pudo confirmar la cuenta.')
         require(registration.login(reader, password)[0] == 302, 'No se pudo acceder tras confirmar el correo.')
-        require(db.sql('SELECT count(*) FROM "AspNetUserRoles" r JOIN "AspNetUsers" u ON u."Id"=r."UserId" WHERE u."Email"=\'reader@example.test\'') == '0', 'El registro asigno roles de privilegio.')
+        require(db.sql('SELECT count(*) FROM "AspNetUserRoles" ur JOIN "AspNetUsers" u ON u."Id"=ur."UserId" JOIN "AspNetRoles" r ON r."Id"=ur."RoleId" WHERE u."Email"=\'reader@example.test\' AND r."Name"=\'Cliente\'') == '1', 'El registro no asigno el perfil restringido de Cliente.')
         require('AccessDenied' in registration.request('/Access')[2].get('Location', ''), 'Una cuenta nueva obtuvo acceso administrativo.')
-        require('AccessDenied' in registration.post('/Orders/Create', {'OrderDate': '2026-12-19'})[2].get('Location', ''), 'Una cuenta de consulta pudo modificar pedidos.')
-        passed('Autorizacion', 'Cuenta nueva sin roles', 'Consulta permitida; escritura y administracion denegadas')
+        require('AccessDenied' in registration.post('/Orders/Create', {'OrderDate': '2026-12-19'}, get_route='/')[2].get('Location', ''), 'Una cuenta de cliente pudo modificar pedidos.')
+        passed('Autorizacion', 'Cuenta nueva con perfil Cliente', 'Catalogo permitido; escritura y administracion denegadas')
 
         status, body, _ = admin_browser.request('/Identity/Account/Login')
         token = Form(body).hidden['__RequestVerificationToken']
@@ -489,7 +489,8 @@ def main():
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             checks = module.Checks(base)
-            checks.login(seller, password)
+            # Reuse the administrator session already verified with MFA.
+            checks.http = admin_browser.http
             try:
                 checks.inspect_all()
                 checks.scenario()

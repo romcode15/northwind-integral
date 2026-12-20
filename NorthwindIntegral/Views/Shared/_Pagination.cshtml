@@ -6,18 +6,18 @@
     <p class="mb-0">Página <strong>@current</strong> de <strong>@total</strong> · Hasta 5 registros por página</p>
     <nav aria-label="Paginación del listado"><ul class="pagination mb-0">
         <li class="page-item @(current == 1 ? "disabled" : "")">
-            @if (current > 1) { <a class="page-link" asp-action="Index" asp-route-page="@(current - 1)">Anterior</a> }
+@if (current > 1) { <a class="page-link" asp-action="Index" asp-route-page="@(current - 1)" asp-route-search="@ViewBag.Search" asp-route-category="@ViewBag.Category">Anterior</a> }
             else { <span class="page-link" aria-disabled="true">Anterior</span> }
         </li>
         @for (var number = Math.Max(1, current - 2); number <= Math.Min(total, current + 2); number++)
         {
             <li class="page-item @(number == current ? "active" : "")">
                 @if (number == current) { <span class="page-link" aria-current="page">@number</span> }
-                else { <a class="page-link" asp-action="Index" asp-route-page="@number">@number</a> }
+else { <a class="page-link" asp-action="Index" asp-route-page="@number" asp-route-search="@ViewBag.Search" asp-route-category="@ViewBag.Category">@number</a> }
             </li>
         }
         <li class="page-item @(current == total ? "disabled" : "")">
-            @if (current < total) { <a class="page-link" asp-action="Index" asp-route-page="@(current + 1)">Siguiente</a> }
+@if (current < total) { <a class="page-link" asp-action="Index" asp-route-page="@(current + 1)" asp-route-search="@ViewBag.Search" asp-route-category="@ViewBag.Category">Siguiente</a> }
             else { <span class="page-link" aria-disabled="true">Siguiente</span> }
         </li>
     </ul></nav>

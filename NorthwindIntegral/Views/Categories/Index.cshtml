@@ -1,4 +1,4 @@
-﻿@model IEnumerable<NorthwindIntegral.Models.Category>
+@model IEnumerable<NorthwindIntegral.Models.Category>
 @{
     ViewData["Title"] = "Categorías";
     int currentPage = ViewBag.CurrentPage;
@@ -7,7 +7,7 @@
 }
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div><h1>Categorías</h1><p class="text-muted mb-0">Organiza las categorías del catálogo de Northwind.</p></div>
-    <a asp-action="Create" class="btn btn-primary">Crear categoría</a>
+    <a nw-permission="Create" asp-action="Create" class="btn btn-primary">Crear categoría</a>
 </div>
 @if (TempData["Success"] is string success)
 {
@@ -24,8 +24,8 @@
             <td>@item.CategoryId</td><td>@item.CategoryName</td><td>@item.Description</td>
             <td class="text-nowrap">
                 <a asp-action="Details" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-secondary">Detalles</a>
-                <a asp-action="Edit" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-primary">Editar</a>
-                <a asp-action="Delete" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                <a nw-permission="Edit" asp-action="Edit" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-primary">Editar</a>
+                <a nw-permission="Delete" asp-action="Delete" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-danger">Eliminar</a>
             </td>
         </tr>
     }

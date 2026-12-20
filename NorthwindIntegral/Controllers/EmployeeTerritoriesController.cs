@@ -1,3 +1,4 @@
+using NorthwindIntegral.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using NorthwindIntegral.Models;
 
 namespace NorthwindIntegral.Controllers;
 
+[ModulePermission("EmployeeTerritories")]
 public class EmployeeTerritoriesController(NorthwindContext context) : NorthwindController(context)
 {
     private IQueryable<EmployeeTerritory> Query() => Context.EmployeeTerritories.Include(x => x.Employee).Include(x => x.Territory);
@@ -20,6 +22,7 @@ public class EmployeeTerritoriesController(NorthwindContext context) : Northwind
         return model is null ? NotFound() : View(model);
     }
 
+    [ModulePermission("EmployeeTerritories", ModuleOperation.Create)]
     public async Task<IActionResult> Create()
     {
         var model = new EmployeeTerritory();
@@ -27,8 +30,8 @@ public class EmployeeTerritoriesController(NorthwindContext context) : Northwind
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("EmployeeTerritories", ModuleOperation.Create)]
     public async Task<IActionResult> Create([Bind("EmployeeId,TerritoryId")] EmployeeTerritory model)
     {
         await ValidateFormAsync(model);
@@ -41,6 +44,7 @@ public class EmployeeTerritoriesController(NorthwindContext context) : Northwind
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("EmployeeTerritories", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit([FromQuery] short? employeeId, [FromQuery] string? territoryId)
     {
         if (employeeId is null || territoryId is null) return NotFound();
@@ -53,8 +57,8 @@ public class EmployeeTerritoriesController(NorthwindContext context) : Northwind
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("EmployeeTerritories", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit([FromQuery] short employeeId, [FromQuery] string territoryId, [Bind("EmployeeId,TerritoryId")] EmployeeTerritory model)
     {
         ViewBag.IsEdit = true;
@@ -95,6 +99,7 @@ public class EmployeeTerritoriesController(NorthwindContext context) : Northwind
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("EmployeeTerritories", ModuleOperation.Delete)]
     public async Task<IActionResult> Delete([FromQuery] short? employeeId, [FromQuery] string? territoryId)
     {
         if (employeeId is null || territoryId is null) return NotFound();
@@ -104,8 +109,8 @@ public class EmployeeTerritoriesController(NorthwindContext context) : Northwind
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [ModulePermission("EmployeeTerritories", ModuleOperation.Delete)]
     public async Task<IActionResult> DeleteConfirmed([FromQuery] short employeeId, [FromQuery] string territoryId)
     {
         var model = await Query().FirstOrDefaultAsync(x => x.EmployeeId == employeeId && x.TerritoryId == territoryId);

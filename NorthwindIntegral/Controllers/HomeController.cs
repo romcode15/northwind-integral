@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NorthwindIntegral.Data;
 using NorthwindIntegral.Models;
+using NorthwindIntegral.Security;
 
 namespace NorthwindIntegral.Controllers;
 
@@ -11,25 +12,33 @@ public class HomeController(NorthwindContext context) : Controller
 {
     public async Task<IActionResult> Index()
     {
-        ViewBag.TotalCategories = await context.Categories.CountAsync();
-        ViewBag.TotalProducts = await context.Products.CountAsync();
-        ViewBag.TotalSuppliers = await context.Suppliers.CountAsync();
-        ViewBag.TotalCustomers = await context.Customers.CountAsync();
-        ViewBag.TotalOrders = await context.Orders.CountAsync();
-        ViewBag.TotalOrderDetails = await context.OrderDetails.CountAsync();
-        ViewBag.TotalShippers = await context.Shippers.CountAsync();
-        ViewBag.TotalEmployees = await context.Employees.CountAsync();
-        ViewBag.TotalEmployeeTerritories = await context.EmployeeTerritories.CountAsync();
-        ViewBag.TotalTerritories = await context.Territories.CountAsync();
-        ViewBag.TotalRegions = await context.Regions.CountAsync();
-        ViewBag.TotalUsStates = await context.UsStates.CountAsync();
-        return View();
+        var modules = new List<DashboardModule>();
+        foreach (var module in ModulePermissions.Modules.Where(m => m.Business && ModulePermissions.Allows(User, m.Key)))
+        {
+            var count = module.Key switch
+            {
+                "Categories" => await context.Categories.CountAsync(),
+                "Products" => await context.Products.CountAsync(),
+                "Suppliers" => await context.Suppliers.CountAsync(),
+                "Customers" => await context.Customers.CountAsync(),
+                "Orders" => await context.Orders.CountAsync(),
+                "OrderDetails" => await context.OrderDetails.CountAsync(),
+                "Shippers" => await context.Shippers.CountAsync(),
+                "Employees" => await context.Employees.CountAsync(),
+                "EmployeeTerritories" => await context.EmployeeTerritories.CountAsync(),
+                "Territories" => await context.Territories.CountAsync(),
+                "Regions" => await context.Regions.CountAsync(),
+                "UsStates" => await context.UsStates.CountAsync(),
+                _ => 0
+            };
+            modules.Add(new(module, count));
+        }
+        return View(new DashboardPage(ModulePermissions.Profile(User), modules));
     }
 
     public IActionResult Privacy() => View();
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     [AllowAnonymous]
-    public IActionResult Error()
-        => View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    public IActionResult Error() => View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
 }

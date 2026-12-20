@@ -1,0 +1,9 @@
+@model IReadOnlyList<AppModule>
+@{ ViewData["Title"] = "Matriz de permisos"; }
+<a asp-action="Index" class="back-link">← Volver a usuarios</a><section class="workspace-heading"><div><p class="eyebrow">ADMINISTRACIÓN</p><h1>Matriz de permisos</h1><p class="text-muted">Consulta qué puede hacer cada perfil en las áreas del sistema.</p></div></section>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Área y módulo</th>@foreach (var role in AppRoles.All) { <th>@role</th> }</tr></thead><tbody>
+@foreach (var module in Model)
+{
+    <tr><td><strong>@module.Title</strong><span class="d-block small text-muted">@module.Group</span></td>@foreach (var role in AppRoles.All) { <td>@if (!module.Readers.Contains(role)) { <span class="text-muted">Sin acceso</span> } else if (module.Writers.Contains(role)) { <span>@(role == AppRoles.Administrator ? "Gestión completa" : "Consultar, crear y editar")</span> } else { <span>Solo consulta</span> }</td> }</tr>
+}
+</tbody></table></div><p class="help-note">Solo Administrador puede eliminar registros comerciales. Cambiar de perfil retira los permisos anteriores.</p>

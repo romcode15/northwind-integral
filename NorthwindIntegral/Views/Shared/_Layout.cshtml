@@ -1,5 +1,6 @@
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var visibleModules = ModulePermissions.Modules.Where(m => ModulePermissions.Allows(User, m.Key)).ToList();
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -20,30 +21,17 @@
         </div>
         <div class="offcanvas-body sidebar-body">
             <nav aria-label="Módulos de Northwind">
-                <a class="module-nav-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="nav-marker"></span>Vista general</a>
-                <p class="nav-group-label">Catálogo</p>
-                <a class="module-nav-link @(currentController == "Categories" ? "active" : "")" asp-controller="Categories" asp-action="Index"><span class="nav-marker"></span>Categorías</a>
-                <a class="module-nav-link @(currentController == "Products" ? "active" : "")" asp-controller="Products" asp-action="Index"><span class="nav-marker"></span>Productos</a>
-                <a class="module-nav-link @(currentController == "Suppliers" ? "active" : "")" asp-controller="Suppliers" asp-action="Index"><span class="nav-marker"></span>Proveedores</a>
-                <p class="nav-group-label">Ventas</p>
-                <a class="module-nav-link @(currentController == "Customers" ? "active" : "")" asp-controller="Customers" asp-action="Index"><span class="nav-marker"></span>Clientes</a>
-                <a class="module-nav-link @(currentController == "Orders" ? "active" : "")" asp-controller="Orders" asp-action="Index"><span class="nav-marker"></span>Pedidos</a>
-                <a class="module-nav-link @(currentController == "OrderDetails" ? "active" : "")" asp-controller="OrderDetails" asp-action="Index"><span class="nav-marker"></span>Detalles de pedidos</a>
-                <a class="module-nav-link @(currentController == "Shippers" ? "active" : "")" asp-controller="Shippers" asp-action="Index"><span class="nav-marker"></span>Transportistas</a>
-                <p class="nav-group-label">Organización</p>
-                <a class="module-nav-link @(currentController == "Employees" ? "active" : "")" asp-controller="Employees" asp-action="Index"><span class="nav-marker"></span>Empleados</a>
-                <a class="module-nav-link @(currentController == "EmployeeTerritories" ? "active" : "")" asp-controller="EmployeeTerritories" asp-action="Index"><span class="nav-marker"></span>Asignaciones de territorios</a>
-                <a class="module-nav-link @(currentController == "Territories" ? "active" : "")" asp-controller="Territories" asp-action="Index"><span class="nav-marker"></span>Territorios</a>
-                <a class="module-nav-link @(currentController == "Regions" ? "active" : "")" asp-controller="Regions" asp-action="Index"><span class="nav-marker"></span>Regiones</a>
-                <a class="module-nav-link @(currentController == "UsStates" ? "active" : "")" asp-controller="UsStates" asp-action="Index"><span class="nav-marker"></span>Estados de EE. UU.</a>
+                <a class="module-nav-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="nav-marker"></span>Mi espacio</a>
+                @foreach (var group in visibleModules.GroupBy(m => m.Group))
+                {
+                    <p class="nav-group-label">@group.Key</p>
+                    @foreach (var module in group)
+                    {
+                        <a class="module-nav-link @(currentController == module.Key ? "active" : "")" asp-controller="@module.Key" asp-action="Index"><span class="nav-marker"></span>@module.Title</a>
+                    }
+                }
             </nav>
-            @if (User.IsInRole("Administrador"))
-            {
-                <p class="nav-group-label">Seguridad y correo</p>
-                <a class="module-nav-link" asp-controller="Access" asp-action="Index">Permisos de usuarios</a>
-                <a class="module-nav-link" asp-controller="Notifications" asp-action="Index">Notificaciones</a>
-            }
-            <div class="sidebar-footer"><span class="status-dot"></span>Gestión de Northwind</div>
+            <div class="sidebar-footer"><span class="status-dot"></span>@ModulePermissions.Profile(User)</div>
         </div>
     </aside>
     <div class="app-main">

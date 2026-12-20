@@ -2,7 +2,7 @@
 @{ ViewData["Title"] = "Proveedores"; }
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div><h1>Proveedores</h1><p class="text-muted mb-0">Consulta y administra los registros de Northwind.</p></div>
-    <a asp-action="Create" class="btn btn-primary">Crear registro</a>
+    <a nw-permission="Create" asp-action="Create" class="btn btn-primary">Crear registro</a>
 </div>
 <partial name="_OperationMessage" />
 <p>Total de registros: <strong>@ViewBag.TotalRecords</strong></p>
@@ -14,8 +14,8 @@
         <tr data-record-key="@(item.SupplierId)"><td>@(item.SupplierId)</td><td>@(item.CompanyName)</td><td>@(item.ContactName)</td><td>@(item.Country)</td><td>@(item.Phone)</td>
             <td class="text-nowrap">
                 <a asp-action="Details" asp-route-id="@item.SupplierId" class="btn btn-sm btn-outline-secondary">Detalles</a>
-                <a asp-action="Edit" asp-route-id="@item.SupplierId" class="btn btn-sm btn-outline-primary">Editar</a>
-                <a asp-action="Delete" asp-route-id="@item.SupplierId" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                <a nw-permission="Edit" asp-action="Edit" asp-route-id="@item.SupplierId" class="btn btn-sm btn-outline-primary">Editar</a>
+                <a nw-permission="Delete" asp-action="Delete" asp-route-id="@item.SupplierId" class="btn btn-sm btn-outline-danger">Eliminar</a>
             </td>
         </tr>
     }

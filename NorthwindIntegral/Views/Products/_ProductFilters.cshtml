@@ -1,0 +1,6 @@
+@{ var categories = (IReadOnlyList<Category>)ViewBag.Categories; short? selected = ViewBag.Category; }
+<form asp-action="Index" method="get" class="filter-bar">
+    <div class="filter-search"><label for="productSearch" class="form-label">Buscar producto</label><input id="productSearch" name="search" value="@ViewBag.Search" class="form-control" placeholder="Nombre del producto" maxlength="120" /></div>
+    <div><label for="productCategory" class="form-label">Categoría</label><select name="category" id="productCategory" class="form-select"><option value="">Todas las categorías</option>@foreach (var category in categories) { <option value="@category.CategoryId" selected="@(selected == category.CategoryId)">@category.CategoryName</option> }</select></div>
+    <button class="btn btn-primary" type="submit">Buscar</button><a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+</form>

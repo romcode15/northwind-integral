@@ -1,0 +1,21 @@
+@model EditUserRole
+@{ ViewData["Title"] = "Cambiar perfil"; }
+<a asp-action="Index" class="back-link">← Volver a usuarios</a>
+<section class="workspace-heading"><div><p class="eyebrow">ADMINISTRACIÓN / USUARIOS</p><h1>Cambiar perfil de acceso</h1><p class="text-muted">@Model.Email</p></div></section>
+<div class="profile-editor">
+    <section class="surface-panel"><h2>Perfil de la cuenta</h2><p class="text-muted">Perfil actual: @(Model.CurrentRoles.Any() ? string.Join(", ", Model.CurrentRoles) : "Sin perfil")</p>
+        @if (Model.IsOwnAccount)
+        {
+            <div class="alert alert-info">Otro administrador debe gestionar tu perfil para evitar que pierdas tu propio acceso.</div>
+        }
+        else
+        {
+            <form method="post" asp-action="Edit"><input asp-for="Id" type="hidden" /><div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                <label asp-for="Role" class="form-label">Nuevo perfil</label><select asp-for="Role" class="form-select">@foreach (var role in AppRoles.All) { <option value="@role">@role</option> }</select><span asp-validation-for="Role" class="text-danger"></span>
+                <p class="help-note">Este cambio reemplaza los perfiles anteriores. La cuenta cerrará su sesión en su próxima solicitud.</p>
+                <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit">Guardar perfil</button><a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a></div>
+            </form>
+        }
+    </section>
+    <aside class="surface-panel"><h2>Alcance de los perfiles</h2>@foreach (var role in AppRoles.All) { <div class="role-explanation"><h3>@role</h3><p>@AppRoles.Describe(role)</p></div> }</aside>
+</div>

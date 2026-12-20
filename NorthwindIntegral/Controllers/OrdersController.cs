@@ -1,3 +1,4 @@
+using NorthwindIntegral.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using NorthwindIntegral.Services;
 
 namespace NorthwindIntegral.Controllers;
 
+[ModulePermission("Orders")]
 public class OrdersController(NorthwindContext context, OrderNotificationService notifications) : NorthwindController(context)
 {
     private IQueryable<Order> Query() => Context.Orders.Include(x => x.Customer).Include(x => x.Employee).Include(x => x.ShipViaNavigation);
@@ -21,6 +23,7 @@ public class OrdersController(NorthwindContext context, OrderNotificationService
         return model is null ? NotFound() : View(model);
     }
 
+    [ModulePermission("Orders", ModuleOperation.Create)]
     public async Task<IActionResult> Create()
     {
         ViewData["OperationId"] = Guid.NewGuid();
@@ -29,8 +32,8 @@ public class OrdersController(NorthwindContext context, OrderNotificationService
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Orders", ModuleOperation.Create)]
     public async Task<IActionResult> Create([Bind("CustomerId,EmployeeId,OrderDate,RequiredDate,ShippedDate,ShipVia,Freight,ShipName,ShipAddress,ShipCity,ShipRegion,ShipPostalCode,ShipCountry")] Order model, Guid operationId)
     {
         ViewData["OperationId"] = operationId;
@@ -70,6 +73,7 @@ public class OrdersController(NorthwindContext context, OrderNotificationService
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Orders", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(short? id)
     {
         if (id is null) return NotFound();
@@ -81,8 +85,8 @@ public class OrdersController(NorthwindContext context, OrderNotificationService
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
+    [ModulePermission("Orders", ModuleOperation.Edit)]
     public async Task<IActionResult> Edit(short id, [Bind("OrderId,CustomerId,EmployeeId,OrderDate,RequiredDate,ShippedDate,ShipVia,Freight,ShipName,ShipAddress,ShipCity,ShipRegion,ShipPostalCode,ShipCountry")] Order model)
     {
         ViewBag.IsEdit = true;
@@ -110,6 +114,7 @@ public class OrdersController(NorthwindContext context, OrderNotificationService
         return RedirectToAction(nameof(Index));
     }
 
+    [ModulePermission("Orders", ModuleOperation.Delete)]
     public async Task<IActionResult> Delete(short? id)
     {
         if (id is null) return NotFound();
@@ -119,8 +124,8 @@ public class OrdersController(NorthwindContext context, OrderNotificationService
         return View(model);
     }
 
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+    [ModulePermission("Orders", ModuleOperation.Delete)]
     public async Task<IActionResult> DeleteConfirmed(short id)
     {
         var model = await Query().FirstOrDefaultAsync(x => x.OrderId == id);

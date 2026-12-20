@@ -13,7 +13,8 @@ CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("es");
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options => options.Conventions.AuthorizeAreaPage("Identity",
+    "/Account/Manage/DeletePersonalData", "SelfServiceAccountDeletion"));
 var businessConnection = builder.Configuration.GetConnectionString("NorthwindDb")
     ?? throw new InvalidOperationException("Falta configurar ConnectionStrings:NorthwindDb en User Secrets.");
 builder.Services.AddDbContext<NorthwindContext>(options =>
@@ -63,11 +64,15 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
         ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
     options.ExpireTimeSpan = TimeSpan.FromHours(2);
+    options.Events.OnValidatePrincipal = PermissionSessionValidator.ValidateAsync;
 });
+builder.Services.AddSingleton<IAuthorizationHandler, ModulePermissionHandler>();
 builder.Services.AddAuthorization(options =>
 {
     options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
-    options.AddPolicy("CommercialWrite", policy => policy.RequireRole(AppRoles.Administrator, AppRoles.Seller));
+    ModulePermissions.Register(options);
+    options.AddPolicy("SelfServiceAccountDeletion", policy => policy.RequireAuthenticatedUser()
+        .RequireAssertion(context => !context.User.IsInRole(AppRoles.Administrator)));
 });
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
 builder.Services.AddSingleton<EmailTemplateRenderer>();

@@ -176,11 +176,12 @@ class Checks:
         self.expect(status == 302,f'No se creó {module}: HTTP {status}, errores={page.errors}.')
         keys = {key:values[key] for key in self.keynames[module] if key in values}
         if len(keys) != len(self.keynames[module]):
-            status,last = self.request('/' + module + '?page=999999')
             label_field = {'Categories':'CategoryName', 'Suppliers':'CompanyName', 'Shippers':'CompanyName',
                            'Regions':'RegionDescription', 'Employees':'LastName', 'Products':'ProductName',
                            'Orders':None, 'UsStates':'StateName'}[module]
             expected = values[label_field] if label_field else self.marker
+            route = '/Products?search=' + urllib.parse.quote(expected) if module == 'Products' else '/' + module + '?page=999999'
+            status,last = self.request(route)
             rows = [row for row in last.rows if expected in row['cells']]
             self.expect(len(rows) == 1,f'No se localizó el registro temporal de {module}.')
             keys = {self.keynames[module][0]:rows[0]['key']}
