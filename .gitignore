@@ -11,13 +11,21 @@
 
 # Local working material is not part of the published application.
 /docs/
+/documentation/
+/documentos/
 /notes/
 /apuntes/
 /evidencias/
 /capturas/
 /screenshots/
 /artifacts/
+/tmp/
+/output/
 /delivery/
+/entregables/
+/informes/
 /Northwind Psql_Repositorio.txt
-/*.docx
-/*.pdf
+*.docx
+*.pdf
+*.pptx
+*.xlsx

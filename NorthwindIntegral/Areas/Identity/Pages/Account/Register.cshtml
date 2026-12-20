@@ -1,0 +1,13 @@
+@page
+@model RegisterModel
+@{ ViewData["Title"] = "Crear cuenta"; }
+<h1>Crear cuenta</h1><p class="auth-description">Regístrate y confirma tu correo para acceder a Northwind.</p>
+<form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<div class="mb-3"><label asp-for="Input.Email" class="form-label">Correo electrónico</label><input asp-for="Input.Email" class="form-control" autocomplete="username" /><span asp-validation-for="Input.Email" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Input.Password" class="form-label">Contraseña</label><input asp-for="Input.Password" class="form-control" autocomplete="new-password" /><span asp-validation-for="Input.Password" class="text-danger"></span><div class="form-text">Al menos 12 caracteres, con mayúscula, minúscula, número y símbolo.</div></div>
+<div class="mb-3"><label asp-for="Input.ConfirmPassword" class="form-label">Confirmar contraseña</label><input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" /><span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span></div>
+<button id="registerSubmit" type="submit" class="btn btn-primary w-100">Crear cuenta</button>
+</form>
+<div class="auth-links"><p>¿Ya tienes cuenta? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Iniciar sesión</a></p></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

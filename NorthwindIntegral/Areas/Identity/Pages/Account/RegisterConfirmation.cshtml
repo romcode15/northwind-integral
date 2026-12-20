@@ -1,0 +1,8 @@
+@page
+@model RegisterConfirmationModel
+@{ ViewData["Title"] = "Confirma tu correo"; }
+<h1>Confirma tu correo</h1>
+<p>Si el registro se completó, recibirás un enlace para confirmar tu cuenta. Revisa también la carpeta de correo no deseado.</p>
+<p>Si no lo recibes, puedes solicitar un nuevo mensaje.</p>
+<a asp-page="./ResendEmailConfirmation" class="btn btn-primary">Reenviar confirmación</a>
+<a asp-page="./Login" class="btn btn-outline-secondary">Volver al acceso</a>

@@ -1,0 +1,38 @@
+@model IEnumerable<NorthwindIntegral.Models.ReporteClienteLinq>
+@using NorthwindIntegral.Models
+@{
+    int number = ((LinqExercise)ViewBag.Exercise).Number;
+    var bestProduct = ViewBag.ProductoMasVendido as ReporteVentaLinq;
+    string title = number switch
+    {
+        46 => "Cinco clientes con mayor cantidad de pedidos",
+        49 => "Cinco clientes con más unidades compradas",
+        _ => "Principal comprador del producto más vendido"
+    };
+}
+<section class="mb-3" aria-labelledby="customers-report-title">
+    <h2 id="customers-report-title" class="h5">@title</h2>
+    @if (number == 50 && bestProduct is not null)
+    {
+        <div class="bg-white border rounded-3 p-3 mb-3">
+            <p class="mb-1">Producto con más unidades vendidas: <strong id="best-product-name">@bestProduct.Producto</strong></p>
+            <p class="mb-0">Unidades vendidas a todos los clientes: <strong id="best-product-total">@bestProduct.Cantidad</strong></p>
+        </div>
+    }
+    <div class="table-responsive"><table id="linq-customers-report" class="table table-striped align-middle">
+        <thead class="table-light"><tr>
+            @if (number == 50) { <th>Producto</th> }
+            <th>Cliente</th><th>@(number == 46 ? "Total de pedidos" : number == 50 ? "Unidades adquiridas de este producto" : "Total de unidades compradas")</th>
+        </tr></thead>
+        <tbody>
+        @foreach (var row in Model)
+        {
+            <tr data-customer-key="@row.ClienteId">
+                @if (number == 50) { <td data-field="product">@row.Producto</td> }
+                <td data-field="customer">@row.Cliente</td><td data-field="quantity">@row.Cantidad</td>
+            </tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="3" class="text-center text-muted py-4">La consulta no encontró coincidencias.</td></tr> }
+        </tbody>
+    </table></div>
+</section>

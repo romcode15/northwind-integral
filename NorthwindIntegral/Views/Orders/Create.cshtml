@@ -3,6 +3,7 @@
 <h1>Crear registro</h1><p class="text-muted">Pedidos</p>
 <div class="row"><div class="col-xl-9">
     <form asp-action="Create"  method="post">
+        <input type="hidden" name="operationId" value="@ViewData["OperationId"]" />
 
         <partial name="_Form" model="Model" />
         <button type="submit" class="btn btn-primary">Guardar registro</button>

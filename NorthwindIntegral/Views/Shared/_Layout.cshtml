@@ -37,6 +37,12 @@
                 <a class="module-nav-link @(currentController == "Regions" ? "active" : "")" asp-controller="Regions" asp-action="Index"><span class="nav-marker"></span>Regiones</a>
                 <a class="module-nav-link @(currentController == "UsStates" ? "active" : "")" asp-controller="UsStates" asp-action="Index"><span class="nav-marker"></span>Estados de EE. UU.</a>
             </nav>
+            @if (User.IsInRole("Administrador"))
+            {
+                <p class="nav-group-label">Seguridad y correo</p>
+                <a class="module-nav-link" asp-controller="Access" asp-action="Index">Permisos de usuarios</a>
+                <a class="module-nav-link" asp-controller="Notifications" asp-action="Index">Notificaciones</a>
+            }
             <div class="sidebar-footer"><span class="status-dot"></span>Gestión de Northwind</div>
         </div>
     </aside>
@@ -46,7 +52,7 @@
                 <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#moduleNavigation" aria-controls="moduleNavigation" aria-label="Abrir navegación">Menú</button>
                 <nav aria-label="Ubicación"><a asp-controller="Home" asp-action="Index">Inicio</a><span class="breadcrumb-separator">/</span><span>@ViewData["Title"]</span></nav>
             </div>
-            <span class="workspace-label d-none d-sm-inline">Panel de administración</span>
+            <partial name="_LoginPartial" />
         </header>
         <main id="main-content" class="page-content">@RenderBody()</main>
         <footer class="app-footer">Northwind Integral <span>Gestión comercial y organización</span></footer>

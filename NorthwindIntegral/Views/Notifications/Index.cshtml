@@ -1,0 +1,17 @@
+@model IReadOnlyList<NorthwindIntegral.Controllers.NotificationSummary>
+@{ ViewData["Title"] = "Notificaciones"; }
+<h1>Notificaciones automáticas</h1>
+<p>Últimos 100 eventos. Los pedidos se conservan aunque el correo no pueda entregarse.</p>
+@if (!(bool)ViewData["SmtpEnabled"]!)
+{
+    <div class="alert alert-info">El envío de correo está desactivado. Las notificaciones permanecen pendientes hasta configurar SMTP.</div>
+}
+<div class="table-responsive"><table class="table table-striped align-middle">
+<thead><tr><th>Evento</th><th>Pedido</th><th>Estado</th><th>Intentos</th><th>Creación UTC</th><th>Envío UTC</th><th>Acción</th></tr></thead>
+<tbody>@foreach (var item in Model)
+{
+    <tr data-notification-id="@item.Id"><td>@(item.Kind == "OrderCreated" ? "Pedido registrado" : "Cuenta de usuario")</td><td>@item.OrderId</td>
+    <td>@(item.Status switch { "Sent" => "Enviada", "Failed" => "Error de envío", _ => "Pendiente" })</td><td>@item.AttemptCount</td>
+    <td>@item.CreatedAtUtc.ToString("dd/MM/yyyy HH:mm:ss")</td><td>@item.SentAtUtc?.ToString("dd/MM/yyyy HH:mm:ss")</td>
+    <td>@if (item.Status == "Failed") { <form asp-action="Retry" method="post"><input type="hidden" name="id" value="@item.Id" /><button class="btn btn-sm btn-outline-primary">Reintentar</button></form> }</td></tr>
+}</tbody></table></div>

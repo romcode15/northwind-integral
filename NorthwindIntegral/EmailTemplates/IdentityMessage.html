@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>{{Title}} · Northwind Integral</title>
+    <style>
+        @media only screen and (max-width: 600px) {
+            .email-outer { padding:24px 12px !important; }
+            .email-header { padding:24px !important; }
+            .email-content { padding:28px 24px !important; }
+            .email-heading { font-size:26px !important; line-height:34px !important; }
+            .email-footer { padding:20px 24px !important; }
+        }
+    </style>
+</head>
+<body style="margin:0;padding:0;width:100%;background-color:#f4f6f2;color:#1d3730;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f4f6f2;mso-hide:all;">Confirma tu dirección de correo para completar el registro en Northwind Integral.</div>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background-color:#f4f6f2;border-collapse:collapse;">
+        <tr>
+            <td class="email-outer" align="center" style="padding:48px 20px;">
+                <!--[if mso]><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="580"><tr><td><![endif]-->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:580px;background-color:#ffffff;border:1px solid #dfe7e1;border-radius:16px;border-spacing:0;">
+                    <tr>
+                        <td class="email-header" style="padding:30px 36px;border-bottom:1px solid #e7ede8;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                                <tr>
+                                    <td width="44" height="46" align="center" valign="middle" bgcolor="#2d6551" style="width:44px;height:46px;background-color:#2d6551;border-radius:11px;color:#ffffff;font-size:27px;line-height:46px;font-weight:bold;">N</td>
+                                    <td style="padding-left:13px;">
+                                        <span style="display:block;color:#1d3730;font-size:19px;line-height:24px;font-weight:bold;">Northwind</span>
+                                        <span style="display:block;padding-top:3px;color:#66766e;font-size:10px;line-height:14px;letter-spacing:3px;">INTEGRAL</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="email-content" style="padding:36px;">
+                            <p style="margin:0 0 14px;color:#2d6551;font-size:11px;line-height:18px;font-weight:bold;letter-spacing:2px;">VERIFICACIÓN DE CUENTA</p>
+                            <h1 class="email-heading" style="margin:0 0 18px;color:#1d3730;font-size:30px;line-height:38px;font-weight:bold;">{{Title}}</h1>
+                            <p style="margin:0 0 28px;color:#52655b;font-size:15px;line-height:25px;">{{Message}}</p>
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:collapse;">
+                                <tr>
+                                    <td align="center" bgcolor="#2d6551" style="background-color:#2d6551;border:1px solid #2d6551;border-radius:8px;mso-padding-alt:16px 24px;">
+                                        <a href="{{Link}}" target="_blank" style="display:block;padding:16px 24px;border:1px solid #2d6551;border-radius:8px;color:#ffffff;background-color:#2d6551;text-align:center;text-decoration:none;font-size:15px;line-height:20px;font-weight:bold;mso-padding-alt:0;">{{Action}}</a>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p style="margin:26px 0 8px;color:#1d3730;font-size:13px;line-height:21px;font-weight:bold;">¿El botón no funciona?</p>
+                            <p style="margin:0 0 10px;color:#66766e;font-size:13px;line-height:21px;">Copia y pega este enlace en tu navegador:</p>
+                            <p style="margin:0 0 28px;font-size:12px;line-height:20px;word-break:break-all;overflow-wrap:anywhere;">
+                                <a href="{{Link}}" target="_blank" style="color:#2d6551;text-decoration:underline;word-break:break-all;overflow-wrap:anywhere;">{{Link}}</a>
+                            </p>
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:separate;">
+                                <tr>
+                                    <td bgcolor="#f4f7f3" style="padding:16px 18px;background-color:#f4f7f3;border:1px solid #e3ebe3;border-radius:8px;">
+                                        <p style="margin:0 0 5px;color:#405c4d;font-size:13px;line-height:21px;font-weight:bold;">¿No solicitaste esta cuenta?</p>
+                                        <p style="margin:0;color:#66766e;font-size:12px;line-height:20px;">Puedes ignorar este correo. No es necesario realizar ninguna acción.</p>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p style="margin:22px 0 0;color:#849187;font-size:12px;line-height:20px;">Si el enlace ha caducado, solicita uno nuevo desde la pantalla de inicio de sesión.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="email-footer" style="padding:22px 36px;border-top:1px solid #e7ede8;">
+                            <p style="margin:0 0 6px;color:#405c4d;font-size:12px;line-height:19px;font-weight:bold;">Northwind Integral · Gestión comercial</p>
+                            <p style="margin:0 0 5px;color:#849187;font-size:11px;line-height:18px;">Mensaje automático. No respondas a este correo.</p>
+                            <p style="margin:0;color:#849187;font-size:11px;line-height:18px;">Generado el {{GeneratedAt}}</p>
+                        </td>
+                    </tr>
+                </table>
+                <!--[if mso]></td></tr></table><![endif]-->
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

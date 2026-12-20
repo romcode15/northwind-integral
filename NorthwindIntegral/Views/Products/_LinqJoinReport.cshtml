@@ -1,0 +1,40 @@
+@model IEnumerable<NorthwindIntegral.Models.ReporteProductoLinq>
+@using NorthwindIntegral.Models
+@{
+    int number = ((LinqExercise)ViewBag.Exercise).Number;
+    string title = number switch
+    {
+        36 => "Siete productos más caros con su categoría",
+        37 => "Cinco productos de proveedores de UK",
+        47 => "Siete productos Seafood con categoría, proveedor y país",
+        _ => "Seis productos de proveedores de Germany"
+    };
+}
+<section class="mb-3" aria-labelledby="join-report-title">
+    <h2 id="join-report-title" class="h5">@title</h2>
+    <div class="table-responsive"><table id="linq-join-report" class="table table-striped align-middle">
+        <thead class="table-light"><tr><th>Producto</th>
+            @if (number is 36 or 47) { <th>Categoría</th> }
+            @if (number is 37 or 40 or 47) { <th>Proveedor</th> }
+            @if (number is 37 or 40) { <th>Ciudad</th> }
+            @if (number == 47) { <th>País del proveedor</th> }
+            @if (number == 40) { <th>Cargo del contacto</th> }
+            <th>Precio unitario</th>
+        </tr></thead>
+        <tbody>
+        @foreach (var row in Model)
+        {
+            <tr data-join-product="@row.ProductId">
+                <td data-field="product">@row.Producto</td>
+                @if (number is 36 or 47) { <td data-field="category">@row.Categoria</td> }
+                @if (number is 37 or 40 or 47) { <td data-field="supplier">@row.Proveedor</td> }
+                @if (number is 37 or 40) { <td data-field="city">@(row.Ciudad ?? "Sin informar")</td> }
+                @if (number == 47) { <td data-field="country">@(row.Pais ?? "Sin informar")</td> }
+                @if (number == 40) { <td data-field="contact-title">@(row.CargoContacto ?? "Sin informar")</td> }
+                <td data-field="price" data-raw-price="@(row.Precio?.ToString(System.Globalization.CultureInfo.InvariantCulture))">@(row.Precio?.ToString("N2") ?? "Sin precio informado")</td>
+            </tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">La consulta no encontró coincidencias.</td></tr> }
+        </tbody>
+    </table></div>
+</section>

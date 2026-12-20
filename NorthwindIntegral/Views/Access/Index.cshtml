@@ -1,0 +1,12 @@
+@model IReadOnlyList<NorthwindIntegral.Controllers.UserAccessSummary>
+@{ ViewData["Title"] = "Permisos de usuarios"; }
+<h1>Permisos de usuarios</h1>
+<p>Las cuentas nuevas pueden consultar Northwind. Solo Administrador y Vendedor pueden modificar los registros.</p>
+<partial name="_OperationMessage" />
+<div class="table-responsive"><table class="table table-striped align-middle">
+<thead><tr><th>Correo</th><th>Confirmado</th><th>MFA</th><th>Roles</th><th>Acción</th></tr></thead>
+<tbody>@foreach (var item in Model)
+{
+    <tr><td>@item.Email</td><td>@(item.Confirmed ? "Sí" : "No")</td><td>@(item.Mfa ? "Activo" : "Inactivo")</td><td>@item.Roles</td>
+    <td>@if (string.IsNullOrEmpty(item.Roles)) { <form asp-action="GrantSeller" method="post"><input type="hidden" name="id" value="@item.Id" /><button class="btn btn-sm btn-outline-primary">Asignar Vendedor</button></form> }</td></tr>
+}</tbody></table></div>

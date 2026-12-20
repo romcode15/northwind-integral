@@ -1,0 +1,7 @@
+@page
+@model ResetAuthenticatorModel
+@{ ViewData["Title"] = "Restablecer autenticador"; ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication; }
+<partial name="_StatusMessage" for="StatusMessage" />
+<h3>Restablecer autenticador</h3>
+<div class="alert alert-warning">La clave anterior dejará de funcionar y MFA se desactivará hasta vincular y verificar nuevamente tu autenticador. Utiliza esta opción si perdiste el teléfono o el QR se expuso.</div>
+<form id="reset-authenticator-form" method="post"><button id="reset-authenticator-button" type="submit" class="btn btn-danger">Restablecer y volver a vincular</button></form>

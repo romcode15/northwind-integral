@@ -27,6 +27,7 @@ public class TerritoriesController(NorthwindContext context) : NorthwindControll
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("TerritoryId,TerritoryDescription,RegionId")] Territory model)
     {
@@ -51,6 +52,7 @@ public class TerritoriesController(NorthwindContext context) : NorthwindControll
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(string id, [Bind("TerritoryId,TerritoryDescription,RegionId")] Territory model)
     {
@@ -77,6 +79,7 @@ public class TerritoriesController(NorthwindContext context) : NorthwindControll
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(string id)
     {

@@ -1,0 +1,6 @@
+@page
+@model Disable2faModel
+@{ ViewData["Title"] = "Desactivar MFA"; ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication; }
+<partial name="_StatusMessage" for="StatusMessage" />
+<h3>Desactivar MFA</h3><div class="alert alert-warning">Tu cuenta dejará de solicitar el segundo factor. Esta acción no cambia la clave compartida; para invalidar la vinculación anterior, restablece el autenticador.</div>
+<form method="post"><button type="submit" class="btn btn-danger">Desactivar MFA</button></form>

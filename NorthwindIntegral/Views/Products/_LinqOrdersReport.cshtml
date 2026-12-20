@@ -1,0 +1,34 @@
+@model IEnumerable<NorthwindIntegral.Models.ReportePedidoLinq>
+@using NorthwindIntegral.Models
+@{
+    int number = ((LinqExercise)ViewBag.Exercise).Number;
+    string title = number switch
+    {
+        41 => "Ocho pedidos más recientes y sus clientes",
+        42 => "Diez pedidos más recientes con transportista",
+        _ => "Siete pedidos más recientes y sus empleados"
+    };
+}
+<section class="mb-3" aria-labelledby="orders-report-title">
+    <h2 id="orders-report-title" class="h5">@title</h2>
+    <div class="table-responsive"><table id="linq-orders-report" class="table table-striped align-middle">
+        <thead class="table-light"><tr><th>Pedido</th><th>Fecha del pedido</th>
+            @if (number == 41) { <th>Cliente</th><th>País del cliente</th> }
+            @if (number == 42) { <th>Transportista</th><th>Ciudad de destino</th> }
+            @if (number == 43) { <th>Nombre del empleado</th><th>Apellido del empleado</th> }
+        </tr></thead>
+        <tbody>
+        @foreach (var row in Model)
+        {
+            <tr data-order-key="@row.PedidoId">
+                <td data-field="order">@row.PedidoId</td>
+                <td data-field="date" data-raw-date="@(row.Fecha?.ToString("yyyy-MM-dd"))">@(row.Fecha?.ToString("dd/MM/yyyy") ?? "Sin fecha")</td>
+                @if (number == 41) { <td data-field="customer">@row.Cliente</td><td data-field="country">@(row.Pais ?? "Sin informar")</td> }
+                @if (number == 42) { <td data-field="shipper">@row.Transportista</td><td data-field="ship-city">@(row.CiudadDestino ?? "Sin informar")</td> }
+                @if (number == 43) { <td data-field="first-name">@row.NombreEmpleado</td><td data-field="last-name">@row.ApellidoEmpleado</td> }
+            </tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="4" class="text-center text-muted py-4">La consulta no encontró coincidencias.</td></tr> }
+        </tbody>
+    </table></div>
+</section>

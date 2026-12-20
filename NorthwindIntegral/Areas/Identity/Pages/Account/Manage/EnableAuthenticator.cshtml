@@ -1,0 +1,22 @@
+@page
+@model EnableAuthenticatorModel
+@{ ViewData["Title"] = "Configurar autenticador"; ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication; }
+<partial name="_StatusMessage" for="StatusMessage" />
+<h3>Configurar autenticador</h3>
+<ol>
+<li><p>Abre Google Authenticator, Microsoft Authenticator u otra aplicación compatible con TOTP.</p></li>
+<li><p>Añade una cuenta escaneando este QR. También puedes introducir la clave manualmente.</p>
+<img src="@Model.QrImage" alt="Código QR privado para vincular tu autenticador" width="250" height="250" />
+<div id="qrCodeData" data-url="@Model.AuthenticatorUri"></div>
+<p class="mt-2">Clave manual: <kbd>@Model.SharedKey</kbd></p>
+<div class="alert alert-warning">El QR y la clave son privados. No los incluyas en el informe ni en capturas compartidas.</div></li>
+<li><p>Introduce el código de seis dígitos de tu aplicación para activar MFA.</p>
+<form id="send-code" method="post" class="col-md-6">
+<label asp-for="Input.Code" class="form-label">Código temporal</label>
+<input asp-for="Input.Code" class="form-control mb-2" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
+<span asp-validation-for="Input.Code" class="text-danger"></span>
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<button type="submit" class="btn btn-primary mt-2">Verificar y activar MFA</button>
+</form></li>
+</ol>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

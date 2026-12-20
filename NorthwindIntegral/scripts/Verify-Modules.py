@@ -5,6 +5,7 @@ only those records in finally. Requires the example database, not production dat
 Uses the Python standard library; never reads or prints the connection secret.
 """
 import argparse
+import os
 from collections import defaultdict
 from html import unescape
 from html.parser import HTMLParser
@@ -26,10 +27,13 @@ class Page(HTMLParser):
         self.row = None
         self.cell = None
         self.links = []
+        self.hidden = {}
         self.feed(text)
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
+        if tag == 'input' and attrs.get('type') == 'hidden' and attrs.get('name'):
+            self.hidden[attrs['name']] = attrs.get('value', '')
         if tag == 'input' and attrs.get('name') == '__RequestVerificationToken':
             self.tokens.append(attrs['value'])
         if tag == 'tr':
@@ -91,7 +95,7 @@ class Checks:
 
     def __init__(self, base):
         self.base = base.rstrip('/')
-        self.http = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()), NoRedirect())
+        self.http = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(CookieJar()), NoRedirect())
         self.fixtures = []
         self.logs = []
         self.results = defaultdict(set)
@@ -129,7 +133,11 @@ class Checks:
     def post(self,path,values):
         status,page = self.request(path)
         self.expect(status == 200,f'GET {path}: HTTP {status}')
-        return self.request(path,dict(values,__RequestVerificationToken=page.token))
+        return self.request(path,dict(page.hidden, **values, __RequestVerificationToken=page.token))
+
+    def login(self, email, password):
+        status, page = self.post('/Identity/Account/Login', {'Input.Email': email, 'Input.Password': password})
+        self.expect(status == 302, 'No se pudo iniciar sesion con la cuenta de pruebas.')
 
     def inspect_all(self):
         status,home = self.request('/')
@@ -324,6 +332,9 @@ def main():
     checks = Checks(args.base_url)
     failure = None
     try:
+        email, password = os.environ.get('NORTHWIND_TEST_EMAIL'), os.environ.get('NORTHWIND_TEST_PASSWORD')
+        if email and password:
+            checks.login(email, password)
         checks.inspect_all()
         checks.scenario()
     except Exception as error:

@@ -1,0 +1,32 @@
+@model IEnumerable<NorthwindIntegral.Models.ResumenLinq>
+@using NorthwindIntegral.Models
+@{
+    int number = ((LinqExercise)ViewBag.Exercise).Number;
+    string title = number switch
+    {
+        32 or 38 => "Cantidad de productos por categoría",
+        33 => "Cinco proveedores con más productos",
+        34 => "Unidades en stock y productos por categoría",
+        _ => "Cinco países con más productos"
+    };
+    string label = number == 33 ? "Proveedor" : number is 35 or 39 ? "País" : "Categoría";
+}
+<section class="mb-4" aria-labelledby="report-title">
+    <h2 id="report-title" class="h5">@title</h2>
+    <div class="table-responsive"><table id="linq-report" class="table table-striped align-middle">
+        <thead class="table-light"><tr><th>@label</th><th>Productos</th>
+            @if (number == 34) { <th>Unidades en stock</th> }
+            @if (number == 35) { <th>Precio promedio</th> }
+        </tr></thead>
+        <tbody>
+        @foreach (var row in Model)
+        {
+            <tr data-report-key="@row.Nombre">
+                <td>@row.Nombre</td><td data-report-count="@row.Cantidad">@row.Cantidad</td>
+                @if (number == 34) { <td data-report-stock="@row.Unidades">@row.Unidades</td> }
+                @if (number == 35) { <td data-report-average="@(row.PrecioPromedio?.ToString(System.Globalization.CultureInfo.InvariantCulture))">@(row.PrecioPromedio?.ToString("N2") ?? "Sin precio informado")</td> }
+            </tr>
+        }
+        </tbody>
+    </table></div>
+</section>

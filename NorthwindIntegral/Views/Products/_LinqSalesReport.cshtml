@@ -1,0 +1,31 @@
+@model IEnumerable<NorthwindIntegral.Models.ReporteVentaLinq>
+@using NorthwindIntegral.Models
+@{
+    int number = ((LinqExercise)ViewBag.Exercise).Number;
+    bool details = number is 44 or 48;
+    bool withDates = number == 48;
+    bool withPrice = number == 44;
+}
+<section class="mb-3" aria-labelledby="sales-report-title">
+    <h2 id="sales-report-title" class="h5">@(withDates ? "Líneas de los tres pedidos más recientes" : details ? "Ocho líneas de pedido con más unidades" : "Cinco productos con más unidades vendidas")</h2>
+    <div class="table-responsive"><table id="linq-sales-report" class="table table-striped align-middle">
+        <thead class="table-light"><tr>
+            @if (details) { <th>Pedido</th> }
+            @if (withDates) { <th>Fecha del pedido</th> }
+            <th>Producto</th><th>@(details ? "Cantidad de la línea" : "Total de unidades vendidas")</th>
+            @if (withPrice) { <th>Precio unitario de la línea</th> }
+        </tr></thead>
+        <tbody>
+        @foreach (var row in Model)
+        {
+            <tr data-sales-key="@(details ? $"{row.PedidoId}-{row.ProductId}" : row.ProductId.ToString())">
+                @if (details) { <td data-field="order">@row.PedidoId</td> }
+                @if (withDates) { <td data-field="date" data-raw-date="@(row.Fecha?.ToString("yyyy-MM-dd"))">@(row.Fecha?.ToString("dd/MM/yyyy") ?? "Sin fecha")</td> }
+                <td data-field="product">@row.Producto</td><td data-field="quantity">@row.Cantidad</td>
+                @if (withPrice) { <td data-field="unit-price" data-raw-price="@row.PrecioUnitario.ToString(System.Globalization.CultureInfo.InvariantCulture)">@row.PrecioUnitario.ToString("N2")</td> }
+            </tr>
+        }
+        @if (!Model.Any()) { <tr><td colspan="4" class="text-center text-muted py-4">La consulta no encontró coincidencias.</td></tr> }
+        </tbody>
+    </table></div>
+</section>

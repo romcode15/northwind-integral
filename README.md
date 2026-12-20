@@ -1,205 +1,196 @@
 # Northwind Integral
 
-Aplicación web de administración de Northwind desarrollada con **ASP.NET Core MVC
-(.NET 10), Entity Framework Core 10 y PostgreSQL**, mediante Database First.
-Incluye CRUD para las doce tablas, validaciones, relaciones legibles, indicadores
-de registros y paginación del servidor con cinco filas por página.
+Aplicación web para administrar el catálogo, las ventas y la organización de Northwind. Desarrollada con **ASP.NET Core MVC, .NET 10, Entity Framework Core y PostgreSQL**, conserva el modelo comercial mediante Database First e incorpora gestión de cuentas, autenticación multifactor, acceso con Google y notificaciones por correo.
 
-Repositorio: [romcode15/northwind-integral](https://github.com/romcode15/northwind-integral).
+## Funcionalidades
+
+- **Gestión comercial:** doce módulos CRUD con validaciones, relaciones legibles, indicadores y paginación de cinco registros por página.
+- **Consultas LINQ:** cincuenta consultas y reportes disponibles desde Productos, con filtros, ordenación, agrupaciones, proyecciones y relaciones entre entidades.
+- **Identidad y permisos:** registro, confirmación de correo, recuperación de contraseña y autorización por roles.
+- **Autenticación multifactor:** vinculación mediante QR, códigos TOTP y códigos de recuperación de un solo uso.
+- **Acceso con Google:** asociación de la identidad externa con una cuenta local, conservando los requisitos de confirmación y MFA.
+- **Notificaciones:** correos HTML de confirmación y de registro de pedidos, con cola persistente, reintentos y consulta administrativa de estados.
+
+## Tecnologías
+
+| Componente | Implementación |
+|---|---|
+| Aplicación | ASP.NET Core MVC y Razor Pages sobre .NET 10 |
+| Persistencia | Entity Framework Core 10 y Npgsql 10.0.3 |
+| Cuentas y acceso externo | ASP.NET Core Identity y Authentication.Google 10.0.16 |
+| Correo | MailKit 5.0.0 y plantillas HTML independientes |
+| Autenticador | Proveedor TOTP de Identity y QRCoder 1.9.0 |
+| Interfaz | Bootstrap, Razor y JavaScript |
+| Verificación | Scripts PowerShell, Python y consultas SQL |
+
+Las versiones utilizadas están fijadas en [`NorthwindIntegral.csproj`](NorthwindIntegral/NorthwindIntegral.csproj) y en el [manifiesto de herramientas locales](NorthwindIntegral/.config/dotnet-tools.json).
 
 ## Requisitos
 
-- .NET SDK 10.
-- PostgreSQL 18 y pgAdmin, o las herramientas `psql` y `pg_restore`.
-- Acceso a NuGet para restaurar los paquetes y herramientas locales.
-- Python 3, solamente para las pruebas HTTP opcionales.
+- SDK de .NET 10.
+- PostgreSQL; el entorno de desarrollo utiliza PostgreSQL 18.
+- `psql` y `pg_restore`, o pgAdmin para restaurar la base.
+- Acceso a NuGet para restaurar paquetes y herramientas.
+- Python 3, únicamente para ejecutar los verificadores funcionales.
 
-Las versiones de los paquetes están fijadas en `NorthwindIntegral.csproj` y las
-herramientas en `dotnet-tools.json`.
+Los scripts de configuración de los ejemplos utilizan PowerShell. Google y SMTP son integraciones opcionales para el arranque local; requieren sus propias credenciales para realizar las operaciones externas.
 
-## Descargar el proyecto
+## Instalación y ejecución
+
+### 1. Descargar el proyecto
 
 ```powershell
 git clone https://github.com/romcode15/northwind-integral.git
 cd northwind-integral
 ```
 
-## Preparar PostgreSQL
+### 2. Preparar la base de datos
 
-El repositorio incluye dos recursos equivalentes de la versión docente:
-
-- `Northwind_Postgres.backup`: respaldo Custom para restaurar con pgAdmin o `pg_restore`.
-- `Northwind_Postgres.sql`: script de instalación sobre una base destinada a Northwind.
-
-La distribución original de referencia es
-[pthom/northwind_psql](https://github.com/pthom/northwind_psql). La versión docente
-incluida utiliza columnas IDENTITY y contiene las doce tablas del laboratorio.
-
-### Restauración con pgAdmin
-
-1. Crear una base vacía llamada `northwind_integral`.
-2. Abrir **Restore** sobre esa base.
-3. Seleccionar `Northwind_Postgres.backup` y ejecutar la restauración.
-4. Comprobar que finalice correctamente y actualizar **Schemas → public → Tables**.
-5. Verificar que aparezcan doce tablas.
-
-### Restauración con PowerShell
-
-Desde la raíz del repositorio, si las herramientas de PostgreSQL están en PATH:
+Para una instalación nueva, crear una base vacía y restaurar el respaldo incluido:
 
 ```powershell
 psql -h localhost -U postgres -d postgres -W -v ON_ERROR_STOP=1 -c "CREATE DATABASE northwind_integral;"
 pg_restore -h localhost -U postgres -W --no-owner --no-privileges --exit-on-error -d northwind_integral .\Northwind_Postgres.backup
 ```
 
-Si ya existe una base con datos, elegir otro nombre y utilizarlo también al
-configurar la conexión de la aplicación. No hace falta restaurar otra vez si
-Northwind ya está preparada correctamente.
+En pgAdmin, el procedimiento equivalente es crear `northwind_integral`, abrir **Restore** sobre esa base y seleccionar `Northwind_Postgres.backup`.
 
-El SQL es una **alternativa** al respaldo: elimina y vuelve a crear las tablas
-Northwind conocidas. Utilizarlo para una instalación nueva; no ejecutarlo después
-de restaurar el respaldo. Las consultas de solo lectura de
-`database/verify_northwind.sql` permiten verificar cantidades, claves, relaciones
-e identificadores automáticos.
+Si Northwind ya está restaurada, utilizar esa base al configurar la conexión. [`Northwind_Postgres.sql`](Northwind_Postgres.sql) es una alternativa al respaldo: elimina y recrea las tablas comerciales conocidas, por lo que debe reservarse para una instalación nueva. No es necesario ejecutar ambos recursos.
 
-## Configurar la conexión y ejecutar
-
-Desde la raíz del repositorio:
+### 3. Configurar la conexión y la cuenta inicial
 
 ```powershell
 cd .\NorthwindIntegral
 dotnet tool restore
 dotnet restore
 .\scripts\Initialize-Northwind.ps1
-dotnet run
+.\scripts\Configure-Security.ps1 -BootstrapAdmin
+.\scripts\Initialize-Security.ps1
 ```
 
-El script solicita la contraseña con entrada oculta y guarda la conexión en
-**User Secrets**, fuera del código fuente. Usa estos valores predeterminados:
-
-| Parámetro | Valor |
-|---|---|
-| Servidor | localhost |
-| Puerto | 5432 |
-| Base de datos | northwind_integral |
-| Usuario | postgres |
-| Clave de configuración | ConnectionStrings:NorthwindDb |
-
-Para cambiar la configuración:
+`Initialize-Northwind.ps1` solicita la contraseña de PostgreSQL con entrada oculta, guarda `ConnectionStrings:NorthwindDb` en User Secrets y compila el proyecto. Sus valores predeterminados son `localhost`, puerto `5432`, base `northwind_integral` y usuario `postgres`. Para utilizar otros valores:
 
 ```powershell
 .\scripts\Initialize-Northwind.ps1 -Server localhost -Port 5432 -Database northwind_integral -Username postgres
 ```
 
-Los modelos Database First ya están incluidos. El script configura la conexión
-y compila sin sobrescribirlos. El perfil HTTP de `dotnet run` usa el entorno
-Development y la dirección **http://localhost:5110**. Abrir la URL que indique la
-terminal; detener la aplicación con `Ctrl+C`.
+`Configure-Security.ps1 -BootstrapAdmin` solicita las credenciales del administrador de desarrollo. La contraseña requiere un mínimo de doce caracteres, mayúscula, minúscula, número y símbolo. No existen credenciales predeterminadas.
 
-También puede configurarse la variable de entorno
-`ConnectionStrings__NorthwindDb` en el entorno donde se ejecute la aplicación.
+`Initialize-Security.ps1` aplica las migraciones de Identity y de notificaciones, crea los roles y provisiona las cuentas configuradas en **Development**. Es repetible y no restablece contraseñas de cuentas existentes. La cuenta inicial queda confirmada para permitir el acceso local antes de configurar SMTP.
 
-## Módulos disponibles
+### 4. Iniciar la aplicación
 
-| Tabla | Módulo | Clave primaria |
-|---|---|---|
-| categories | Categorías | category_id, IDENTITY |
-| customers | Clientes | customer_id, texto |
-| employees | Empleados | employee_id, IDENTITY |
-| employee_territories | Asignaciones de territorios | employee_id + territory_id |
-| order_details | Detalles de pedidos | order_id + product_id |
-| orders | Pedidos | order_id, IDENTITY |
-| products | Productos | product_id, IDENTITY |
-| region | Regiones | region_id, IDENTITY |
-| shippers | Transportistas | shipper_id, IDENTITY |
-| suppliers | Proveedores | supplier_id, IDENTITY |
-| territories | Territorios | territory_id, texto |
-| us_states | Estados de EE. UU. | state_id, IDENTITY |
+```powershell
+dotnet dev-certs https --trust
+dotnet run --launch-profile https
+```
 
-Cada módulo dispone de **Index, Details, Create, Edit y Delete**, y es accesible
-desde el menú y la pantalla principal. Los listados muestran el total de registros,
-la página actual, el total de páginas y controles Anterior/Siguiente. Una tabla
-con menos de cinco filas muestra únicamente los registros existentes.
+Abrir **https://localhost:7093** e ingresar con la cuenta inicial. El perfil también expone `http://localhost:5110`. Detener la aplicación con `Ctrl+C`.
 
-## Funcionamiento
+Las credenciales se guardan fuera del repositorio. User Secrets es una herramienta de desarrollo y no cifra los valores. Las mismas claves pueden configurarse mediante variables de entorno, sustituyendo `:` por `__`, por ejemplo `ConnectionStrings__NorthwindDb`.
 
-- **Database First:** entidades y contexto obtenidos por ingeniería inversa.
-  `Program.cs` registra `NorthwindContext` con `AddDbContext` y `UseNpgsql`.
-- **Generación MVC:** controladores y vistas generados con
-  `dotnet aspnet-codegenerator controller --databaseProvider postgres` y luego
-  adaptados a las particularidades de Northwind.
-- **Validaciones:** campos requeridos, longitudes, teléfonos, rangos numéricos,
-  fechas coherentes y claves foráneas existentes. Las reglas de metadatos se
-  mantienen separadas de los archivos generados.
-- **Relaciones:** listas con nombres legibles y consultas con `Include`.
-  Se impide eliminar registros con dependencias y se muestra un mensaje explicativo.
-- **Claves compuestas:** se conservan ambas columnas. Los enlaces y acciones
-  transportan las dos claves; el cambio de asociación se ejecuta en una transacción.
-  Un destino duplicado se rechaza sin perder el registro original.
-- **Paginación:** `CountAsync`, orden por toda la PK, `Skip`, `Take(5)` y después
-  `ToListAsync`. El controlador no carga todos los registros antes de paginar.
-- **Indicadores:** el inicio consulta con `CountAsync` los totales de las doce
-  tablas y los presenta con ViewBag. Al volver al inicio se recalculan los totales.
-- **Interfaz:** Bootstrap con fondo claro, navegación adaptable, formularios y
-  mensajes consistentes. Los decimales de entrada utilizan punto.
-- **Formularios:** vinculación explícita de propiedades editables y protección
-  antiforgery. Las imágenes binarias originales se conservan al editar otros campos.
+## Módulos comerciales
 
-La aplicación corresponde a un laboratorio local y no incluye autenticación de usuarios.
+| Área | Módulos |
+|---|---|
+| Catálogo | Categorías, Productos y Proveedores |
+| Ventas | Clientes, Pedidos, Detalles de pedidos y Transportistas |
+| Organización | Empleados, Asignaciones de territorios, Territorios, Regiones y Estados de EE. UU. |
 
-## Estructura del código
+Los módulos incluyen listado, consulta de detalle, creación, edición y eliminación. Las relaciones se presentan con nombres descriptivos y se impide eliminar registros con dependencias. Detalles de pedidos y Asignaciones de territorios conservan sus claves compuestas; los cambios de asociación se realizan de forma transaccional.
+
+## Acceso y autorización
+
+| Cuenta o rol | Permisos |
+|---|---|
+| Sin sesión | Páginas públicas de cuenta y recursos estáticos |
+| Cuenta confirmada sin roles | Consulta de módulos y administración de su propia cuenta |
+| Vendedor | Consulta y modificación de registros comerciales |
+| Administrador | Gestión comercial, asignación de Vendedor y administración de notificaciones |
+
+Las cuentas registradas con contraseña o Google deben confirmar su correo y no reciben roles automáticamente. **Permisos de usuarios** permite al administrador asignar Vendedor; la cuenta debe volver a iniciar sesión para cargar ese permiso. Los formularios de escritura requieren autorización y protección antiforgery.
+
+Para provisionar un vendedor de desarrollo:
+
+```powershell
+.\scripts\Configure-Security.ps1 -DemoSeller
+.\scripts\Initialize-Security.ps1
+```
+
+### Autenticación multifactor
+
+Desde **Mi cuenta → Autenticación multifactor**, vincular una aplicación como Google Authenticator o Microsoft Authenticator mediante el QR y verificar un código de seis dígitos. La imagen se genera localmente. Guardar los códigos de recuperación en un lugar privado; cada código se utiliza una sola vez.
+
+En un nuevo acceso se solicita el segundo factor, salvo que el dispositivo ya se haya marcado como confiable. Mantener sincronizada la hora del equipo y del teléfono. Google Authenticator funciona independientemente del inicio de sesión con Google.
+
+### Inicio de sesión con Google
+
+1. Crear un cliente OAuth de tipo **Aplicación web** en Google Auth Platform.
+2. Configurar la información de la aplicación y el público; en modo de prueba, añadir las cuentas autorizadas cuando corresponda.
+3. Registrar exactamente `https://localhost:7093/signin-google` como URI de retorno.
+4. Guardar el Client ID y el Client Secret mediante el script y reiniciar la aplicación:
+
+```powershell
+.\scripts\Configure-Security.ps1 -Google
+dotnet run --launch-profile https
+```
+
+El botón **Continuar con Google** aparece cuando existen ambas credenciales. El flujo debe comenzar desde ese botón: `/signin-google` es el retorno del proveedor. Identity persiste la asociación en `AspNetUserLogins` y conserva el MFA local si está activado. Para vincular una cuenta local existente, iniciar sesión y utilizar **Mi cuenta → Cuentas externas**.
+
+## Correo y notificaciones
+
+Configurar un servidor SMTP y reiniciar la aplicación:
+
+```powershell
+.\scripts\Configure-Security.ps1 -Smtp
+dotnet run --launch-profile https
+```
+
+El script solicita servidor, puerto, credenciales, remitente autorizado y buzón de notificaciones de pedidos. El transporte utiliza STARTTLS en el puerto `587` o TLS desde la conexión en el `465`. Con Gmail, utilizar una contraseña de aplicación cuando la configuración de la cuenta lo permita.
+
+Al registrar un pedido, su cabecera y el evento de notificación se guardan en la misma transacción de PostgreSQL. Un servicio en segundo plano envía el correo HTML y registra `Pending`, `Failed` o `Sent`. Los fallos SMTP conservan el pedido y se reintentan con espera exponencial. El administrador puede consultar y reactivar mensajes fallidos desde **Notificaciones**.
+
+El destinatario comercial se configura con `Email:NotificationRecipient`, porque el modelo Northwind original no contiene correo del cliente. La notificación describe la cabecera registrada; los productos e importes se gestionan en Detalles de pedidos. La confirmación de cuentas utiliza una plantilla propia y se envía al correo de cada usuario.
+
+La clave de operación y el índice único del evento evitan duplicar el pedido por reenvío del formulario. Las reservas coordinan el procesamiento de la cola, pero SMTP no garantiza entrega exactamente una vez si se produce un fallo después de aceptar el mensaje y antes de registrar su estado.
+
+## Estructura del proyecto
 
 ```text
 NorthwindIntegral/
-  CodeTemplates/EFCore/   Plantillas de ingeniería inversa
-  Controllers/           Acciones MVC y paginación compartida
-  Data/                  Contexto y configuración parcial de relaciones
-  Models/                Entidades y metadatos de validación
-  Views/                 Vistas Razor de los doce módulos
-  scripts/               Configuración local y pruebas HTTP
-  wwwroot/               Bootstrap, JavaScript y estilos
-database/                Consultas de verificación
+  .config/               Herramientas locales de .NET
+  Areas/Identity/        Páginas de cuenta, acceso externo y MFA
+  CodeTemplates/EFCore/  Plantillas de ingeniería inversa
+  Controllers/          Gestión comercial, permisos y notificaciones
+  Data/                 Contextos, relaciones y migraciones delimitadas
+  EmailTemplates/       Plantillas HTML de pedidos y confirmación
+  Models/               Entidades, validaciones y modelos de reportes
+  Security/             Roles, inicialización y errores de Identity
+  Services/             Renderizado, cola y transporte SMTP
+  Views/                Vistas MVC y diseños de cuenta y panel
+  scripts/              Configuración y verificadores funcionales
+  wwwroot/              Estilos, scripts y dependencias de interfaz
+database/               Consultas de verificación de datos y seguridad
+Northwind_Postgres.*     Recursos de instalación de la base comercial
 ```
 
-`EmployeeTerritory` se genera explícitamente mediante las plantillas de
-`CodeTemplates/EFCore`. Su contexto y sus navegaciones parciales completan la
-relación muchos a muchos sin agregar una clave artificial.
+`NorthwindContext` conserva el modelo Database First. `ApplicationIdentityContext` administra las cuentas y `NotificationContext` administra la cola, con historiales de migraciones separados. No es necesario regenerar los modelos para ejecutar el proyecto ni aplicar migraciones al contexto comercial.
 
-Comando de referencia utilizado para Database First, con la conexión local configurada:
+## Verificación
 
-```powershell
-dotnet ef dbcontext scaffold "Name=ConnectionStrings:NorthwindDb" Npgsql.EntityFrameworkCore.PostgreSQL --schema public --output-dir Models --context-dir Data --context NorthwindContext --no-onconfiguring
-```
-
-No es necesario regenerar modelos para ejecutar el proyecto. Revisar cualquier
-regeneración antes de aplicarla, porque los controladores y vistas contienen ajustes.
-
-## Comprobaciones
-
-Compilación, desde `NorthwindIntegral`:
+Desde `NorthwindIntegral`:
 
 ```powershell
 dotnet build
+python -X utf8 .\scripts\Verify-Security.py
 ```
 
-Con la aplicación ejecutándose en otra terminal:
+El verificador crea una base PostgreSQL temporal con prefijo `nw_security_`, restaura Northwind y elimina únicamente esa base al finalizar. Requiere permiso local para crear bases y las herramientas PostgreSQL disponibles; también busca la instalación habitual de PostgreSQL 18 en Windows.
 
-```powershell
-python .\scripts\Verify-Modules.py --base-url http://localhost:5110
-```
+Las pruebas utilizan cuentas efímeras y un receptor SMTP de loopback. Comprueban confirmación, permisos, bloqueo temporal, MFA, recuperación, notificaciones, reintentos, concurrencia y regresión CRUD. El resultado se genera en `artifacts/security-verification.json`, excluido de Git. La autorización real de Google y la entrega a un buzón externo se comprueban manualmente.
 
-Para guardar el resultado localmente:
+[`database/verify_northwind.sql`](database/verify_northwind.sql) permite revisar cantidades, relaciones y claves comerciales. [`database/verify_security.sql`](database/verify_security.sql) consulta estados de Identity, asociaciones externas, roles y notificaciones sin seleccionar secretos.
 
-```powershell
-python .\scripts\Verify-Modules.py --base-url http://localhost:5110 --report ..\artifacts\verification.txt
-```
+## Base de referencia
 
-Las pruebas utilizan la base de ejemplo local: crean registros temporales
-relacionados, comprueban CRUD, validaciones, paginación, indicadores y claves
-compuestas, y retiran esos registros al finalizar. Las secuencias pueden presentar
-saltos normales por estas operaciones. También se verifican los bloqueos por FK,
-los duplicados, los ciclos de supervisión y la coherencia de las fechas.
-
-La compilación y las pruebas funcionales de las doce tablas fueron verificadas
-durante el desarrollo. Los archivos locales de trabajo, informes, evidencias,
-resultados generados, `bin/`, `obj/` y credenciales están excluidos de Git.
+La base comercial deriva de [`pthom/northwind_psql`](https://github.com/pthom/northwind_psql). Los recursos incluidos utilizan las doce tablas de esta implementación y columnas IDENTITY.

@@ -27,6 +27,7 @@ public class UsStatesController(NorthwindContext context) : NorthwindController(
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("StateName,StateAbbr,StateRegion")] UsState model)
     {
@@ -49,6 +50,7 @@ public class UsStatesController(NorthwindContext context) : NorthwindController(
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(short id, [Bind("StateId,StateName,StateAbbr,StateRegion")] UsState model)
     {
@@ -76,6 +78,7 @@ public class UsStatesController(NorthwindContext context) : NorthwindController(
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(short id)
     {

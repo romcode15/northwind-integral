@@ -27,6 +27,7 @@ public class ShippersController(NorthwindContext context) : NorthwindController(
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("CompanyName,Phone")] Shipper model)
     {
@@ -49,6 +50,7 @@ public class ShippersController(NorthwindContext context) : NorthwindController(
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(short id, [Bind("ShipperId,CompanyName,Phone")] Shipper model)
     {
@@ -75,6 +77,7 @@ public class ShippersController(NorthwindContext context) : NorthwindController(
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(short id)
     {

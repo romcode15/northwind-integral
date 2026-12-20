@@ -37,6 +37,7 @@ public class CategoriesController(NorthwindContext context) : Controller
 
     public IActionResult Create() => View(new Category());
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("CategoryName,Description")] Category category)
     {
@@ -55,6 +56,7 @@ public class CategoriesController(NorthwindContext context) : Controller
         return category is null ? NotFound() : View(category);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(short id, [Bind("CategoryId,CategoryName,Description")] Category form)
     {
@@ -84,6 +86,7 @@ public class CategoriesController(NorthwindContext context) : Controller
         return View(category);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(short id)
     {

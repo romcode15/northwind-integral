@@ -3,10 +3,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NorthwindIntegral.Data;
 using NorthwindIntegral.Models;
+using NorthwindIntegral.Services;
 
 namespace NorthwindIntegral.Controllers;
 
-public class OrdersController(NorthwindContext context) : NorthwindController(context)
+public class OrdersController(NorthwindContext context, OrderNotificationService notifications) : NorthwindController(context)
 {
     private IQueryable<Order> Query() => Context.Orders.Include(x => x.Customer).Include(x => x.Employee).Include(x => x.ShipViaNavigation);
 
@@ -22,19 +23,50 @@ public class OrdersController(NorthwindContext context) : NorthwindController(co
 
     public async Task<IActionResult> Create()
     {
+        ViewData["OperationId"] = Guid.NewGuid();
         var model = new Order();
         await PopulateFormAsync(model);
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("CustomerId,EmployeeId,OrderDate,RequiredDate,ShippedDate,ShipVia,Freight,ShipName,ShipAddress,ShipCity,ShipRegion,ShipPostalCode,ShipCountry")] Order model)
+    public async Task<IActionResult> Create([Bind("CustomerId,EmployeeId,OrderDate,RequiredDate,ShippedDate,ShipVia,Freight,ShipName,ShipAddress,ShipCity,ShipRegion,ShipPostalCode,ShipCountry")] Order model, Guid operationId)
     {
+        ViewData["OperationId"] = operationId;
+        if (operationId == Guid.Empty)
+            ModelState.AddModelError(string.Empty, "Vuelve a abrir el formulario para registrar el pedido.");
+        var eventKey = "order.created:" + operationId.ToString("N");
+        if (operationId != Guid.Empty && await Context.EmailNotifications.AnyAsync(n => n.EventKey == eventKey))
+        {
+            TempData["Success"] = "El pedido ya fue registrado. No se ha duplicado la operación.";
+            return RedirectToAction(nameof(Index));
+        }
         await ValidateFormAsync(model);
         if (!ModelState.IsValid) { await PopulateFormAsync(model); return View(model); }
+        await using var transaction = await Context.Database.BeginTransactionAsync();
         Context.Orders.Add(model);
-        if (!await SaveFormAsync()) { await PopulateFormAsync(model); return View(model); }
-        TempData["Success"] = "Registro creado correctamente.";
+        if (!await SaveFormAsync())
+        {
+            await transaction.RollbackAsync();
+            await PopulateFormAsync(model);
+            return View(model);
+        }
+        Context.EmailNotifications.Add(await notifications.CreateAsync(Context, model, operationId));
+        if (!await SaveFormAsync())
+        {
+            await transaction.RollbackAsync();
+            Context.ChangeTracker.Clear();
+            if (await Context.EmailNotifications.AnyAsync(n => n.EventKey == eventKey))
+            {
+                TempData["Success"] = "El pedido ya fue registrado. No se ha duplicado la operación.";
+                return RedirectToAction(nameof(Index));
+            }
+            await PopulateFormAsync(model);
+            return View(model);
+        }
+        await transaction.CommitAsync();
+        TempData["Success"] = $"Pedido {model.OrderId} registrado. La notificación quedó en cola para su envío automático.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -49,6 +81,7 @@ public class OrdersController(NorthwindContext context) : NorthwindController(co
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(short id, [Bind("OrderId,CustomerId,EmployeeId,OrderDate,RequiredDate,ShippedDate,ShipVia,Freight,ShipName,ShipAddress,ShipCity,ShipRegion,ShipPostalCode,ShipCountry")] Order model)
     {
@@ -86,6 +119,7 @@ public class OrdersController(NorthwindContext context) : NorthwindController(co
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(short id)
     {

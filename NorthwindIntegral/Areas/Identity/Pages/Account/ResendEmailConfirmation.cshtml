@@ -1,0 +1,20 @@
+@page
+@model ResendEmailConfirmationModel
+@{ ViewData["Title"] = "Reenviar confirmación"; }
+<h1>Reenviar confirmación</h1>
+<p class="auth-description">Introduce el correo de tu cuenta y te enviaremos un nuevo enlace de confirmación.</p>
+@if (Model.Submitted)
+{
+    <div class="alert alert-success" role="status">Si la cuenta existe y necesita confirmación, recibirás un nuevo enlace. Revisa también la carpeta de correo no deseado.</div>
+}
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Email" class="form-label">Correo electrónico</label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Enviar nuevo enlace</button>
+</form>
+<div class="auth-links"><a asp-page="./Login">Volver al inicio de sesión</a></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

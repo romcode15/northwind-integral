@@ -7,6 +7,7 @@ public partial class NorthwindContext
 {
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder)
     {
+        modelBuilder.ApplyConfiguration(new EmailNotificationConfiguration());
         modelBuilder.Entity<Employee>()
             .HasMany(e => e.Territories).WithMany(t => t.Employees)
             .UsingEntity<EmployeeTerritory>(

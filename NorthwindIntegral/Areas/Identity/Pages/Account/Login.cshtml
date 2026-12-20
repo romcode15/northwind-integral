@@ -1,0 +1,27 @@
+@page
+@model LoginModel
+@{ ViewData["Title"] = "Iniciar sesión"; }
+<h1>Iniciar sesión</h1>
+<p class="auth-description">Accede a tu cuenta de Northwind Integral.</p>
+<form id="account" method="post">
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<div class="mb-3"><label asp-for="Input.Email" class="form-label">Correo electrónico</label><input asp-for="Input.Email" class="form-control" autocomplete="username" /><span asp-validation-for="Input.Email" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Input.Password" class="form-label">Contraseña</label><input asp-for="Input.Password" class="form-control" autocomplete="current-password" /><span asp-validation-for="Input.Password" class="text-danger"></span></div>
+<div class="auth-options">
+    <div class="form-check"><input asp-for="Input.RememberMe" class="form-check-input" /><label asp-for="Input.RememberMe" class="form-check-label">Recordar sesión</label></div>
+    <a asp-page="./ForgotPassword">Olvidé mi contraseña</a>
+</div>
+<button id="login-submit" type="submit" class="btn btn-primary w-100">Iniciar sesión</button>
+</form>
+@if (Model.ExternalLogins?.Count > 0)
+{
+<div class="auth-divider"><span>O continúa con</span></div>
+<form asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-grid gap-2">
+@foreach (var provider in Model.ExternalLogins) { <button class="btn btn-outline-primary" name="provider" value="@provider.Name" type="submit">Continuar con @provider.DisplayName</button> }
+</form>
+}
+<div class="auth-links">
+    <p>¿No tienes cuenta? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Crear cuenta</a></p>
+    <a asp-page="./ResendEmailConfirmation">Reenviar confirmación de correo</a>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

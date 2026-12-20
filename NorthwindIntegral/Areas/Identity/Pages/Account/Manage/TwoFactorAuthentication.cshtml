@@ -1,0 +1,18 @@
+@page
+@model TwoFactorAuthenticationModel
+@{ ViewData["Title"] = "Autenticación multifactor"; ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication; }
+<partial name="_StatusMessage" for="StatusMessage" />
+<h3>Autenticación multifactor</h3>
+@if (Model.Is2faEnabled)
+{
+<div class="alert alert-success">MFA está activo en tu cuenta.</div>
+<p>Códigos de recuperación disponibles: <strong>@Model.RecoveryCodesLeft</strong>.</p>
+@if (Model.RecoveryCodesLeft <= 3) { <div class="alert alert-warning">Genera nuevos códigos de recuperación y guárdalos en un lugar privado.</div> }
+@if (Model.IsMachineRemembered) { <form method="post" class="mb-3"><button class="btn btn-outline-secondary">Dejar de confiar en este navegador</button></form> }
+<a asp-page="./Disable2fa" class="btn btn-outline-danger mb-2">Desactivar MFA</a>
+<a asp-page="./GenerateRecoveryCodes" class="btn btn-outline-primary mb-2">Generar nuevos códigos de recuperación</a>
+}
+else { <div class="alert alert-info">MFA todavía no está activo. Vincula una aplicación autenticadora y verifica un código.</div> }
+<h4 class="mt-4">Aplicación autenticadora</h4>
+<a id="enable-authenticator" asp-page="./EnableAuthenticator" class="btn btn-primary">@(Model.HasAuthenticator ? "Configurar autenticador" : "Añadir autenticador")</a>
+@if (Model.HasAuthenticator) { <a id="reset-authenticator" asp-page="./ResetAuthenticator" class="btn btn-outline-danger">Restablecer autenticador</a> }

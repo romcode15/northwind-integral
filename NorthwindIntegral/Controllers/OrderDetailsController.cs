@@ -27,6 +27,7 @@ public class OrderDetailsController(NorthwindContext context) : NorthwindControl
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("OrderId,ProductId,UnitPrice,Quantity,Discount")] OrderDetail model)
     {
@@ -52,6 +53,7 @@ public class OrderDetailsController(NorthwindContext context) : NorthwindControl
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit([FromQuery] short orderId, [FromQuery] short productId, [Bind("OrderId,ProductId,UnitPrice,Quantity,Discount")] OrderDetail model)
     {
@@ -105,6 +107,7 @@ public class OrderDetailsController(NorthwindContext context) : NorthwindControl
         return View(model);
     }
 
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "CommercialWrite")]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed([FromQuery] short orderId, [FromQuery] short productId)
     {

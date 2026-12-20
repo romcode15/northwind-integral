@@ -1,0 +1,14 @@
+@page
+@model ExternalLoginModel
+@{ ViewData["Title"] = "Vincular cuenta externa"; }
+<h1>Vincular cuenta externa</h1>
+<p>La autenticación con <strong>@Model.ProviderDisplayName</strong> se completó. Confirma el correo de tu cuenta de Northwind para terminar el registro.</p>
+<p class="text-muted">La cuenta se crea con permisos de consulta. Si ya tienes una cuenta local, inicia sesión con ella y utiliza Mi cuenta → Cuentas externas para asociarla.</p>
+<div class="col-md-6 col-xl-5"><form asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<label asp-for="Input.Email" class="form-label">Correo electrónico</label>
+<input asp-for="Input.Email" class="form-control mb-2" autocomplete="email" />
+<span asp-validation-for="Input.Email" class="text-danger"></span>
+<button type="submit" class="btn btn-primary mt-2">Crear cuenta y enviar confirmación</button>
+</form></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
