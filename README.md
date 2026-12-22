@@ -214,7 +214,18 @@ El script ejecuta `dotnet publish --configuration Release` y verifica el ensambl
 
 Para ejecutarlo en IIS se requiere habilitar IIS en Windows e instalar el Hosting Bundle compatible con .NET 10. Crear un sitio con una carpeta física de publicación y un Application Pool dedicado en **No Managed Code**. Configurar HTTPS y conceder a la identidad del sitio los permisos de lectura necesarios; preparar también la persistencia de Data Protection para conservar las claves de cookies y confirmación entre reinicios.
 
+Para mantener `https://localhost:7093` en el laboratorio, configurar enlaces HTTPS de loopback para `127.0.0.1` y `::1`, ambos con puerto `7093`, nombre de host `localhost` y un certificado local válido para ese nombre. El enlace IPv6 debe conservar el mismo puerto que el IPv4; un enlace dejado en `443` no atiende las solicitudes a `7093`. Verificar la dirección en el navegador después de guardar ambos enlaces.
+
 Configurar `ConnectionStrings__NorthwindDb` para el proceso de IIS mediante una configuración externa con acceso limitado. User Secrets no se publica ni se carga automáticamente en Production. Las cuentas de prueba se provisionan antes, desde Development: la publicación no crea administradores predeterminados. Si cambia la dirección del sitio, actualizar la URI de retorno autorizada de Google y comprobar las direcciones de los enlaces de correo.
+
+Para un IIS local con el grupo `NorthwindIntegral`, el siguiente script transfiere desde User Secrets únicamente la conexión, Google y SMTP a las variables de entorno de ese grupo. Ejecutarlo en PowerShell **como administrador, con el mismo usuario que configuró los secretos**, desde `NorthwindIntegral`:
+
+```powershell
+.\scripts\Configure-IisEnvironment.ps1 -ValidateOnly
+.\scripts\Configure-IisEnvironment.ps1
+```
+
+La primera orden valida los ajustes sin modificar IIS. La segunda activa `Production`, configura la carga del perfil para persistir las claves de Data Protection y recicla el grupo. No copia las contraseñas de las cuentas de aprovisionamiento ni muestra valores secretos. Los valores se guardan en la configuración de IIS con acceso administrativo, fuera de los archivos publicados y de Git; el script no los cifra. Se puede volver a ejecutar tras actualizar Google, SMTP o la conexión. Admite `-ApplicationPool` y `-HttpsPort` para otra configuración local. Las variables por grupo están documentadas por [Microsoft](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/applicationpools/add/environmentvariables/).
 
 La validación de IIS debe realizarse con `dotnet run` detenido y repetir inicio y cierre de sesión, navegación, datos y restricciones de los cuatro perfiles. Generar una carpeta de publicación no acredita por sí solo que el sitio funcione en IIS. Consultar la [guía oficial de publicación de ASP.NET Core en IIS](https://learn.microsoft.com/en-us/aspnet/core/tutorials/publish-to-iis?view=aspnetcore-10.0).
 
